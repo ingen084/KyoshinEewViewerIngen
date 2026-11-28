@@ -6,7 +6,7 @@ public sealed partial class TsunamiForecast<TView>
 	/// <summary>
 	/// コード体系の定義
 	/// </summary>
-	[JmaXml("CodeDefine?/Type*")]
+	[JmaXml("CodeDefine!/Type*")]
 	public partial JmaXmlList<CodeDefineType<TView>> CodeDefineTypes { get; }
 
 	/// <summary>

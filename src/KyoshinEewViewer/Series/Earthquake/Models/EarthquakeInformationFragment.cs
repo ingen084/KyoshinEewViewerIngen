@@ -81,7 +81,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 					if (report.EarthquakeBody.Earthquake is not { } earthquake)
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
-					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value!)));
+					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
 
 					return new HypocenterInformationFragment
 					{
@@ -156,7 +156,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 					if (report.EarthquakeBody.Earthquake is not { } earthquake)
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
-					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value!)));
+					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
 
 					MatchCollection? volcanoMatches = null;
 					if (report.EarthquakeBody.Comments?.FreeFormComment is string fc)
@@ -196,7 +196,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 					if (report.EarthquakeBody.Earthquake is not { } earthquake)
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
-					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value!)));
+					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
 
 					return new LpgmIntensityInformationFragment
 					{
@@ -250,7 +250,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 		{
 			var earthquake = earthquakes[i];
 
-			var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value!)));
+			var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
 
 			result[i] = (eventIds[i], new HypocenterInformationFragment
 			{

@@ -4,8 +4,8 @@ namespace KyoshinEewViewer.JmaXmlParser.Data.Meteorological;
 public sealed partial class Axis<TView>
 {
 	/// <summary>
-	/// 予報円の半径の方向<br/>
-	/// condition および description の値は “全域”
+	/// 半径の方向<br/>
+	/// 予報円の場合や、全方向で同じ半径の場合は値が空で condition および description が “全域”
 	/// </summary>
 	[JmaXml("jmx_eb:Direction!")]
 	public partial PhysicalQuantity<TView> Direction { get; }

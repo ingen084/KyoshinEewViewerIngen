@@ -24,7 +24,7 @@ public sealed partial class TsunamiForecastItem<TView>
 
 	/// <summary>
 	/// 予想される津波の高さ（津波予報区）<br/>
-	/// 津波警報・注意報解除時/津波予報発表時には出現しない
+	/// 全ての津波予報区の津波警報・注意報を解除した後に津波予報（若干の海面変動）を発表する場合は出現しない
 	/// </summary>
 	[JmaXml("MaxHeight?")]
 	public partial MaxHeight<TView>? MaxHeight { get; }

@@ -11,14 +11,15 @@ public sealed partial class Coordinate<TView>
 	public partial string Description { get; }
 
 	/// <summary>
-	/// 座標系 そもそも座標が不明の場合は null<br/>
+	/// 測地系。記載されない場合は null<br/>
 	/// 例: 日本測地系
 	/// </summary>
 	[JmaXml("@datum?")]
 	public partial string? Datum { get; }
 
 	/// <summary>
-	/// 世界測地系 の場合 震源位置（度分） が入る
+	/// 座標の種類<br/>
+	/// 例: 震源位置（度分）、中心位置（度）、中心位置（度分）
 	/// </summary>
 	[JmaXml("@type?")]
 	public partial string? Type { get; }
@@ -29,5 +30,5 @@ public sealed partial class Coordinate<TView>
 	/// 例: +39.0+140.9-10000/
 	/// </summary>
 	[JmaXml(".")]
-	public partial string? Value { get; }
+	public partial string Value { get; }
 }

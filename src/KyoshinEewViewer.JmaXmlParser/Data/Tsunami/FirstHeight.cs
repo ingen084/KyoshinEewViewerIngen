@@ -6,13 +6,19 @@ namespace KyoshinEewViewer.JmaXmlParser.Data.Tsunami;
 public sealed partial class FirstHeight<TView>
 {
 	/// <summary>
-	/// 当該津波予報区への第1波の到達予想時刻
+	/// Forecast: 第1波の到達予想時刻<br/>
+	/// Observation: 第1波の観測時刻
 	/// </summary>
 	[JmaXml("ArrivalTime?")]
 	public partial DateTimeOffset? ArrivalTime { get; }
 
 	/// <summary>
-	/// 水位が上昇中の場合 "上昇中"
+	/// 第1波の状況。通常は null
+	/// <list type="bullet">
+	/// <item>Forecast: "ただちに津波来襲と予測"、"津波到達中と推測"、"第１波の到達を確認"</item>
+	/// <item>Observation: "第１波識別不能"、"欠測"</item>
+	/// </list>
+	/// "ただちに津波来襲と予測" 以外は <see cref="ArrivalTime"/> の代わりに出現する
 	/// </summary>
 	[JmaXml("Condition?")]
 	public partial string? Condition { get; }

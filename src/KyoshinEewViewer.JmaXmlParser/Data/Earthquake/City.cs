@@ -33,13 +33,7 @@ public sealed partial class City<TView>
 	public partial string? MaxInt { get; }
 
 	/// <summary>
-	/// 最大長周期地震動階級
-	/// </summary>
-	[JmaXml("MaxLgInt?")]
-	public partial string? MaxLgInt { get; }
-
-	/// <summary>
-	/// 情報の更新（地域）<br/>
+	/// 情報の更新（市町村）<br/>
 	/// 当該市町村が新規に追加または更新される場合以外は null<br/>
 	/// 例: 追加、上方修正
 	/// </summary>

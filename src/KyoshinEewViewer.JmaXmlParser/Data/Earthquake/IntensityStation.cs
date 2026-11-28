@@ -43,7 +43,7 @@ public sealed partial class IntensityStation<TView>
 	public partial JmaXmlList<LgIntPerPeriod<TView>> LgIntPerPeriods { get; }
 
 	/// <summary>
-	/// 各周期毎の加速度
+	/// 各周期帯の絶対速度応答スペクトルの最大値
 	/// </summary>
 	[JmaXml("SvaPerPeriod*")]
 	public partial JmaXmlList<SvaPerPeriod<TView>> SvaPerPeriods { get; }

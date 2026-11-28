@@ -15,13 +15,13 @@ public sealed partial class WarningAreaPart<TView>
 	public partial string Type { get; }
 
 	/// <summary>
-	/// 暴風域･強風域の風速
+	/// 暴風域･強風域･暴風警戒域の風速
 	/// </summary>
 	[JmaXml("jmx_eb:WindSpeed*")]
 	public partial JmaXmlList<PhysicalQuantity<TView>> WindSpeeds { get; }
 
 	/// <summary>
-	/// 暴風域･強風域の風域情報
+	/// 暴風域･強風域･暴風警戒域の範囲
 	/// </summary>
 	[JmaXml("jmx_eb:Circle!")]
 	public partial TyphoonCircle<TView> Circle { get; }

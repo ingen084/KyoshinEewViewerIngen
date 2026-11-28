@@ -15,16 +15,16 @@ public sealed partial class MeteorologicalInfo<TView>
 	/// 予報や観測時刻の種類
 	/// </summary>
 	[JmaXml("DateTime!@type!")]
-	public partial string? DateTimeType { get; }
+	public partial string DateTimeType { get; }
 
 	/// <summary>
 	/// 各気象情報の予報や観測事項
 	/// </summary>
-	[JmaXml("Item?/Kind*/Property!")]
+	[JmaXml("Item!/Kind*/Property!")]
 	public partial JmaXmlList<MeteorologicalInfoKindProperty<TView>> MeteorologicalInfoKindProperties { get; }
 
 	/// <summary>
-	/// 熱帯低気圧の強風域･暴風域の情報
+	/// 「実況」「推定」では強風域、「予報」では予報円
 	/// </summary>
 	[JmaXml("Item!/Area!/jmx_eb:Circle*")]
 	public partial JmaXmlList<TyphoonCircle<TView>> TyphoonCircles { get; }

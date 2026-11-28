@@ -22,7 +22,7 @@ public sealed partial class SvaPerPeriod<TView>
 	public partial string PeriodUnit { get; }
 
 	/// <summary>
-	/// 加速度
+	/// 絶対速度応答スペクトルの最大値
 	/// </summary>
 	[JmaXml(".")]
 	public partial float Value { get; }

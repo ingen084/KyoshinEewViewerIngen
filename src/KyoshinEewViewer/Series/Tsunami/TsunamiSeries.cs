@@ -406,14 +406,14 @@ public partial class TsunamiSeries : SeriesBase
 				stations.Add(new(s.Code, s.Name, dmdataStation?.Kana, dmdataStation?.GetLocation()
 				)
 				{
-					ArrivalTime = s.FirstHeight?.ArrivalTime?.DateTime ?? // 到達時刻はソートに使用するため Condition に応じて暫定値を入れる
-						(s.FirstHeight?.Condition == "ただちに津波来襲と予測" ? tsunami.ReportedAt.AddHours(-1) : (DateTime?)null) ??
-						(s.FirstHeight?.Condition == "津波到達中と推測" ? tsunami.ReportedAt.AddHours(-2) : (DateTime?)null) ??
-						(s.FirstHeight?.Condition == "第１波の到達を確認" ? tsunami.ReportedAt.AddHours(-3) : (DateTime?)null) ??
+					ArrivalTime = s.FirstHeight.ArrivalTime?.DateTime ?? // 到達時刻はソートに使用するため Condition に応じて暫定値を入れる
+						(s.FirstHeight.Condition == "ただちに津波来襲と予測" ? tsunami.ReportedAt.AddHours(-1) : (DateTime?)null) ??
+						(s.FirstHeight.Condition == "津波到達中と推測" ? tsunami.ReportedAt.AddHours(-2) : (DateTime?)null) ??
+						(s.FirstHeight.Condition == "第１波の到達を確認" ? tsunami.ReportedAt.AddHours(-3) : (DateTime?)null) ??
 						tsunami.ReportedAt, // 算出できなければ電文の作成時刻を入れる,
 					HighTideTime = s.HighTideDateTime,
 					FirstHeight = Utils.ConvertToShortWidthString(i.MaxHeight?.TsunamiHeight?.Description ?? ""),
-					FirstHeightDetail = Utils.ConvertToShortWidthString(s.FirstHeight?.ArrivalTime?.ToString("HH:mm 到達見込み") ?? s.FirstHeight?.Condition ?? ""),
+					FirstHeightDetail = Utils.ConvertToShortWidthString(s.FirstHeight.ArrivalTime?.ToString("HH:mm 到達見込み") ?? s.FirstHeight.Condition ?? ""),
 				});
 			}
 			if (stations.Count > 0)
@@ -466,7 +466,7 @@ public partial class TsunamiSeries : SeriesBase
 					station.MaxHeightTime = s.MaxHeight?.DateTime;
 					station.MaxHeightDetail = (s.MaxHeight?.TsunamiHeight == null ? s.MaxHeight?.Condition : null) ?? "";
 					station.IsOutRange = s.MaxHeight?.TsunamiHeight?.Description?.EndsWith("以上") ?? false;
-					station.IsRising = s.MaxHeight?.Condition == "増加中";
+					station.IsRising = s.MaxHeight?.TsunamiHeight?.Condition == "上昇中";
 				}
 
 				if (stations.Count > 0)

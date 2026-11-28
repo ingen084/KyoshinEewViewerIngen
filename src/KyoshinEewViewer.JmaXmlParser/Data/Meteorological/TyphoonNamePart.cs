@@ -4,25 +4,28 @@ namespace KyoshinEewViewer.JmaXmlParser.Data.Meteorological;
 public sealed partial class TyphoonNamePart<TView>
 {
 	/// <summary>
-	/// 台風の英字の呼名
+	/// 台風の英字の呼名<br/>
+	/// 台風でない場合などは空
 	/// </summary>
-	[JmaXml("Name?")]
-	public partial string? Name { get; }
+	[JmaXml("Name!")]
+	public partial string Name { get; }
 
 	/// <summary>
-	/// 台風のカナの呼名
+	/// 台風のカナの呼名<br/>
+	/// 台風でない場合などは空
 	/// </summary>
-	[JmaXml("NameKana?")]
-	public partial string? NameKana { get; }
+	[JmaXml("NameKana!")]
+	public partial string NameKana { get; }
 
 	/// <summary>
-	/// 台風番号
+	/// 台風番号<br/>
+	/// 台風でない場合などは空
 	/// </summary>
-	[JmaXml("Number?")]
-	public partial string? Number { get; }
+	[JmaXml("Number!")]
+	public partial string Number { get; }
 
 	/// <summary>
-	/// 台風番号
+	/// 注意事項・付加事項。ない場合は空
 	/// <list type="bullet">
 	/// <item>台風発生</item>
 	/// <item>台風発生（域外から入る）</item>
@@ -36,6 +39,6 @@ public sealed partial class TyphoonNamePart<TView>
 	/// <item>温帯低気圧化しつつある</item>
 	/// </list>
 	/// </summary>
-	[JmaXml("Remark?")]
-	public partial string? Remark { get; }
+	[JmaXml("Remark!")]
+	public partial string Remark { get; }
 }

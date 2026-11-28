@@ -10,7 +10,7 @@ public sealed partial class Sva<TView>
 	public partial string Unit { get; }
 
 	/// <summary>
-	/// 加速度
+	/// 絶対速度応答スペクトルの最大値
 	/// </summary>
 	[JmaXml(".")]
 	public partial float Value { get; }

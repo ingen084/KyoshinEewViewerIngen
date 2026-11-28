@@ -119,7 +119,7 @@ public class JmaXmlReadingTest
 		Assert.Throws<JmaXmlParseException>(() => earthquake.Magnitude);
 		Assert.Throws<JmaXmlParseException>(() => earthquake.Hypocenter.Area.Name);
 		Assert.Null(Assert.Single(earthquake.Hypocenter.Area.Coordinates).Type);
-		Assert.Throws<JmaXmlParseException>(() => earthquake.Hypocenter.Accuracy);
+		Assert.Null(earthquake.Hypocenter.Accuracy);
 		Assert.Null(report.EarthquakeBody.Comments);
 		Assert.Null(report.EarthquakeBody.Intensity);
 	}
@@ -129,15 +129,20 @@ public class JmaXmlReadingTest
 	{
 		var withoutContainers = Read("<Report><Body><Comments/><Intensity><Forecast><Pref><Area><Name>地域</Name></Area></Pref></Forecast></Intensity></Body></Report>");
 		Assert.Null(withoutContainers.EarthquakeBody.Comments!.ForecastCommentText);
-		var area = withoutContainers.EarthquakeBody.Intensity!.Forecast!.Prefs[0].Areas[0];
-		Assert.Throws<JmaXmlParseException>(() => area.ForecastIntFrom);
+		var forecast = withoutContainers.EarthquakeBody.Intensity!.Forecast!;
+		Assert.Throws<JmaXmlParseException>(() => forecast.ForecastIntFrom);
+		var area = forecast.Prefs[0].Areas[0];
+		Assert.Null(area.ForecastIntFrom);
 		Assert.Null(area.ForecastLgIntFrom);
+		Assert.Null(area.Category);
 
-		var emptyContainers = Read("<Report><Body><Comments><ForecastComment/></Comments><Intensity><Forecast><Pref><Area><ForecastLgInt/><ForecastInt><From>4</From><To>over</To></ForecastInt></Area></Pref></Forecast></Intensity></Body></Report>");
+		var emptyContainers = Read("<Report><Body><Comments><ForecastComment/></Comments><Intensity><Forecast><ForecastInt><From>4</From><To>over</To></ForecastInt><Pref><Area><ForecastInt/><ForecastLgInt/></Area></Pref></Forecast></Intensity></Body></Report>");
 		Assert.Throws<JmaXmlParseException>(() => emptyContainers.EarthquakeBody.Comments!.ForecastCommentText);
-		area = emptyContainers.EarthquakeBody.Intensity!.Forecast!.Prefs[0].Areas[0];
-		Assert.Equal("4", area.ForecastIntFrom);
-		Assert.Equal("over", area.ForecastIntTo);
+		forecast = emptyContainers.EarthquakeBody.Intensity!.Forecast!;
+		Assert.Equal("4", forecast.ForecastIntFrom);
+		Assert.Equal("over", forecast.ForecastIntTo);
+		area = forecast.Prefs[0].Areas[0];
+		Assert.Throws<JmaXmlParseException>(() => area.ForecastIntFrom);
 		Assert.Throws<JmaXmlParseException>(() => area.ForecastLgIntFrom);
 	}
 
@@ -184,7 +189,7 @@ public class JmaXmlReadingTest
 				<MeteorologicalInfo>
 					<DateTime type="実況">2024-08-01T09:00:00+09:00</DateTime>
 					<Item>
-						<Kind><Property><Type>呼称</Type><TyphoonNamePart><Number>2405</Number></TyphoonNamePart></Property></Kind>
+						<Kind><Property><Type>呼称</Type><TyphoonNamePart><Name/><NameKana></NameKana><Number>2405</Number><Remark/></TyphoonNamePart></Property></Kind>
 						<Kind><Property><Type>中心</Type><CenterPart><jmx_eb:Pressure type="中心気圧" unit="hPa">980</jmx_eb:Pressure></CenterPart></Property><Property><Type>読まない</Type></Property></Kind>
 						<Area><jmx_eb:Circle type="予報円"><jmx_eb:Axes><jmx_eb:Axis><jmx_eb:Direction type="方向" unit="８方位漢字">北</jmx_eb:Direction><jmx_eb:Radius type="半径" unit="km">120</jmx_eb:Radius></jmx_eb:Axis></jmx_eb:Axes></jmx_eb:Circle><jmx_eb:Circle type="暴風警戒域"/></Area>
 					</Item>
@@ -201,8 +206,13 @@ public class JmaXmlReadingTest
 		Assert.Equal("実況", infos[0].DateTimeType);
 		Assert.Equal(new DateTimeOffset(2024, 8, 1, 9, 0, 0, TimeSpan.FromHours(9)), infos[0].DateTime);
 		Assert.Equal(["呼称", "中心"], infos[0].MeteorologicalInfoKindProperties.Select(p => p.Type));
-		Assert.Equal("2405", infos[0].MeteorologicalInfoKindProperties[0].TyphoonNamePart.Number);
-		Assert.True(infos[0].MeteorologicalInfoKindProperties[1].CenterPart.Pressure.TryGetIntValue(out var pressure));
+		var namePart = infos[0].MeteorologicalInfoKindProperties[0].TyphoonNamePart!;
+		Assert.Equal("2405", namePart.Number);
+		// 空タグの必須要素は空文字になる
+		Assert.Equal("", namePart.Name);
+		Assert.Equal("", namePart.NameKana);
+		Assert.Equal("", namePart.Remark);
+		Assert.True(infos[0].MeteorologicalInfoKindProperties[1].CenterPart!.Pressure.TryGetIntValue(out var pressure));
 		Assert.Equal(980, pressure);
 		Assert.Equal(["予報円", "暴風警戒域"], infos[0].TyphoonCircles.Select(c => c.Type));
 		var axis = Assert.Single(infos[0].TyphoonCircles[0].Axes);
@@ -216,7 +226,7 @@ public class JmaXmlReadingTest
 		Assert.Throws<JmaXmlParseException>(() => infos[1].TyphoonCircles);
 
 		Assert.Throws<JmaXmlParseException>(() => infos[2].DateTime);
-		Assert.Empty(infos[2].MeteorologicalInfoKindProperties);
+		Assert.Throws<JmaXmlParseException>(() => infos[2].MeteorologicalInfoKindProperties);
 	}
 
 	[Fact(DisplayName = "プロパティパターンだけで参照したメンバーも読み取られる")]

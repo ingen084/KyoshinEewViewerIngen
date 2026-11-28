@@ -9,7 +9,7 @@ public sealed partial class PhysicalQuantity<TView>
 {
 	/// <summary>
 	/// 自身のノードの名前<br/>
-	/// 例: Pressure、Temperature
+	/// 例: jmx_eb:Magnitude、jmx_eb:TsunamiHeight
 	/// </summary>
 	[JmaXml(".name")]
 	public partial string Name { get; }

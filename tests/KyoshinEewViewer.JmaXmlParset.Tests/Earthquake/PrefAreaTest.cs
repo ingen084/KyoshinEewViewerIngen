@@ -34,7 +34,7 @@ public partial class PrefAreaTest
 		Assert.Single(node.IntensityStations);
 	}
 
-	private static ReadOnlySpan<byte> CityBody() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Intensity><Observation><Pref><Area><City><Name>name</Name><Code>123</Code><MaxInt>maxint</MaxInt><MaxLgInt>maxLgInt</MaxLgInt><Revise>rev</Revise><Condition>condition</Condition><IntensityStation></IntensityStation></City></Area></Pref></Observation></Intensity></Body></Report>"u8;
+	private static ReadOnlySpan<byte> CityBody() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Intensity><Observation><Pref><Area><City><Name>name</Name><Code>123</Code><MaxInt>maxint</MaxInt><Revise>rev</Revise><Condition>condition</Condition><IntensityStation></IntensityStation></City></Area></Pref></Observation></Intensity></Body></Report>"u8;
 
 	[Fact]
 	public void CanGetCityProterties()
@@ -44,7 +44,6 @@ public partial class PrefAreaTest
 		Assert.Equal(123, node.Code);
 		Assert.Equal("condition", node.Condition);
 		Assert.Equal("maxint", node.MaxInt);
-		Assert.Equal("maxLgInt", node.MaxLgInt);
 		Assert.Equal("rev", node.Revise);
 		Assert.Single(node.IntensityStations);
 	}

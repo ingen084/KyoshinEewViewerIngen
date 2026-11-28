@@ -12,7 +12,7 @@ public sealed partial class CenterPart<TView>
 
 	/// <summary>
 	/// 予報円<br/>
-	/// 「予報 X 時間後」及び「延長予報 X 時間後」の場合のみ出現
+	/// 「予報 X 時間後」の場合のみ出現
 	/// </summary>
 	[JmaXml("ProbabilityCircle?")]
 	public partial TyphoonCircle<TView>? ProbabilityCircle { get; }

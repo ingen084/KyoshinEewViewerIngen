@@ -76,12 +76,4 @@ public sealed partial class HypocenterArea<TView>
 	/// </summary>
 	[JmaXml("NameFromMark?")]
 	public partial string? NameFromMark { get; }
-
-	/// <summary>
-	/// 震源決定機関<br/>
-	/// 国外で発生した地震について、気象庁以外の機関で決定された震源要素を採用して情報発表した場合<br/>
-	/// 例: PTWC、WCATWC、USGS
-	/// </summary>
-	[JmaXml("Source?")]
-	public partial string? Source { get; }
 }

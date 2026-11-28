@@ -18,7 +18,7 @@ public sealed partial class EarthquakeBody<TView>
 	/// 顕著な被害を起こした地震について命名した場合、記載される
 	/// </summary>
 	[JmaXml("Naming?@english?")]
-	public partial string? ForecastCommentText { get; }
+	public partial string? NamingEnglish { get; }
 
 	/// <summary>
 	/// 地震回数

@@ -14,7 +14,7 @@ public sealed partial class TsunamiBody<TView>
 
 	/// <summary>
 	/// 地震の諸要素<br/>
-	/// InfoType が "取消" の場合、 null<br/>
+	/// InfoType が "取消" の場合は空<br/>
 	/// 複数の地震が原因の場合は地震ごとに項目が存在する
 	/// </summary>
 	[JmaXml("Earthquake*")]

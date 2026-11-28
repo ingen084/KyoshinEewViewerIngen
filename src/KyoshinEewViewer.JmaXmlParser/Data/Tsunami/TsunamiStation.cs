@@ -12,7 +12,7 @@ public sealed partial class TsunamiStation<TView>
 	public partial string Name { get; }
 
 	/// <summary>
-	/// 地域コード
+	/// 潮位観測点コード
 	/// </summary>
 	[JmaXml("Code!")]
 	public partial int Code { get; }
@@ -27,8 +27,8 @@ public sealed partial class TsunamiStation<TView>
 	/// Observation: 観測した津波の第１波<br/>
 	/// Forecast: 津波の到達予想時刻
 	/// </summary>
-	[JmaXml("FirstHeight?")]
-	public partial FirstHeight<TView>? FirstHeight { get; }
+	[JmaXml("FirstHeight!")]
+	public partial FirstHeight<TView> FirstHeight { get; }
 
 	/// <summary>
 	/// 観測したこれまでの最大波(Observation のみ)

@@ -54,7 +54,7 @@ public sealed partial class HypocenterAccuracy<TView>
 	public partial int DepthRank { get; }
 
 	/// <summary>
-	/// マグニチュードの精度値 <c>0,2~8</c>
+	/// マグニチュードの精度値 <c>0,2~6,8</c>
 	/// <para>0. 不明<br/>
 	/// 2. 防災科研システム 〔防災科研 Hi-net データ〕<br/>
 	/// 3. 全点 P 相<br/>

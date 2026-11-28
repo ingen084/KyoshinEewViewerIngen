@@ -7,5 +7,5 @@ public sealed partial class EarthquakeCount<TView>
 	/// 地震回数（期間別）
 	/// </summary>
 	[JmaXml("Item*")]
-	public partial JmaXmlList<EarthquakeCountItem<TView>> Cities { get; }
+	public partial JmaXmlList<EarthquakeCountItem<TView>> Items { get; }
 }

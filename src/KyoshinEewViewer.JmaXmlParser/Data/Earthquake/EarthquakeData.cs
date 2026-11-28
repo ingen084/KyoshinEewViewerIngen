@@ -10,7 +10,7 @@ namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
 public sealed partial class EarthquakeData<TView>
 {
 	/// <summary>
-	/// 地震の発生した時刻（発震時刻）。秒値まで有効<br/>
+	/// 地震の発生した時刻（発震時刻）。秒値まで有効（「顕著な地震の震源要素更新のお知らせ」では分値まで有効）<br/>
 	/// <list type="bullet">
 	///		<item>「緊急地震速報（地震動予報）」及び「緊急地震速報（予報）」において、非常に強い揺れを検知・最大予測震度のみの場合、null</item>
 	///		<item>「仮定震源要素」を設定する場合、PLUM 法でトリガー条件を最初に満足した観測点における発現時刻を元に算出した地震発生時刻</item>
@@ -27,10 +27,10 @@ public sealed partial class EarthquakeData<TView>
 	public partial string? Condition { get; }
 
 	/// <summary>
-	/// 観測点で地震を検知した時刻（発現時刻）。秒値まで有効
+	/// 観測点で地震を検知した時刻（発現時刻）。秒値まで有効（「顕著な地震の震源要素更新のお知らせ」では分値まで有効）
 	/// </summary>
 	[JmaXml("ArrivalTime!")]
-	public partial DateTimeOffset? ArrivalTime { get; }
+	public partial DateTimeOffset ArrivalTime { get; }
 
 	/// <summary>
 	/// 地震の位置に関する要素（震央地名、震源要素等）
@@ -48,9 +48,9 @@ public sealed partial class EarthquakeData<TView>
 
 	/// <summary>
 	/// 地震のマグニチュードの値
-	/// <para><seealso cref="PhysicalQuantity.Type"/> にマグニチュードの種別(Mj,Mw等)<br/>
-	/// <seealso cref="PhysicalQuantity.Description"/> に文字列表現</para>
-	/// <para>マグニチュードが不明の場合、 <seealso cref="PhysicalQuantity.Condition"/> が "不明" となり値は "NaN" になる</para>
+	/// <para><seealso cref="PhysicalQuantity{TView}.Type"/> にマグニチュードの種別(Mj,Mw等)<br/>
+	/// <seealso cref="PhysicalQuantity{TView}.Description"/> に文字列表現</para>
+	/// <para>マグニチュードが不明の場合、 <seealso cref="PhysicalQuantity{TView}.Condition"/> が "不明" となり値は "NaN" になる</para>
 	/// <para>「仮定震源要素」の場合、値は "1.0" 固定</para>
 	/// </summary>
 	[JmaXml("jmx_eb:Magnitude!")]
