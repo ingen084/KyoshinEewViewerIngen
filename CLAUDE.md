@@ -276,7 +276,7 @@ var files = await tlc.StorageProvider.OpenFilePickerAsync(options);
 xUnit を使用。`tests/` ディレクトリに存在するプロジェクトのみテストを実行する。
 
 - `KyoshinEewViewer.Tests`: テンプレートシステム
-- `KyoshinEewViewer.JmaXmlParser.Tests`: XML パース検証
+- `KyoshinEewViewer.JmaXmlParser.Tests`: XML パース検証、JMA XML のジェネレーターの診断と生成コード
 - `KyoshinEewViewer.DCReportParser.Tests`: QZSS 災危通報パース検証
 
 ### テスト方針

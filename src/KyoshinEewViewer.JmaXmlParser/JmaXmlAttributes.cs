@@ -29,7 +29,7 @@ public sealed class JmaXmlRootAttribute(string elementName) : Attribute
 /// <item><c>Name!</c> 子要素のテキスト、または子要素に対応する型</item>
 /// <item><c>Area*</c> 同名の子要素の一覧 (<see cref="JmaXmlList{T}"/>)</item>
 /// <item><c>ForecastInt!/From!</c> 子要素の下の要素。何段でも書ける</item>
-/// <item><c>Item?/Kind*/Property!</c> 同名の要素それぞれの子要素の一覧</item>
+/// <item><c>Item?/Kind*/Property!</c> 同名の要素それぞれの子要素の一覧。子要素のない要素が 1 つでもあると、一覧を参照した時点で例外になる</item>
 /// <item><c>@type!</c> 自身の属性</item>
 /// <item><c>Epicenter!@rank!</c> 子要素の属性</item>
 /// <item><c>.</c> 自身のテキスト</item>
@@ -44,7 +44,7 @@ public sealed class JmaXmlAttribute(string path) : Attribute
 	public string Path => path;
 
 	/// <summary>
-	/// <c>xsi:nil="true"</c> の要素を、欠落ではなく値が null の要素として扱う
+	/// <c>xsi:nil="true"</c> の要素を、欠落ではなく値が null の要素として扱う。子要素のテキストを DateTimeOffset? として読むメンバーにだけ指定できる
 	/// </summary>
 	public bool Nil { get; set; }
 }

@@ -1,10 +1,13 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
+using System.Text;
 
 namespace KyoshinEewViewer.JmaXmlParser.Streaming;
 
 /// <summary>
-/// ソースジェネレーターが生成するコードが共通で使う部品
+/// ソースジェネレーターが生成するコードが共通で使う部品<br/>
+/// 生成コードは利用側の名前空間に置かれるため、同名の拡張メソッドに置き換わらないよう拡張メソッドにはしない
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class JmaXmlReaderSupport
@@ -14,6 +17,26 @@ public static class JmaXmlReaderSupport
 
 	public static JmaXmlParseException Missing(string name)
 		=> new($"{name}が存在しません");
+
+	public static string ToUtf16(ReadOnlySpan<byte> value)
+		=> Encoding.UTF8.GetString(value);
+
+	public static bool TryToInt32(ReadOnlySpan<byte> value, out int result)
+		=> int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out result);
+
+	public static bool TryToFloat32(ReadOnlySpan<byte> value, out float result)
+		=> float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result);
+
+	public static bool TryToDateTimeOffset(ReadOnlySpan<byte> value, out DateTimeOffset result)
+	{
+		Span<char> chars = stackalloc char[64];
+		if (value.Length > chars.Length || !Encoding.UTF8.TryGetChars(value, chars, out var written))
+		{
+			result = default;
+			return false;
+		}
+		return DateTimeOffset.TryParse(chars[..written], CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
+	}
 
 	/// <summary>
 	/// 次の子要素の開始タグを名前まで読む

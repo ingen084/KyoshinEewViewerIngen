@@ -222,15 +222,8 @@ internal sealed class PropModel
 			else
 			{
 				Kind = "text";
-				if (SetConv(valueType) && Nil)
-				{
-					if (Conv != "dt")
-					{
-						Error = "Nil を指定できるのは DateTimeOffset? だけです";
-						return;
-					}
+				if (SetConv(valueType) && Nil && Conv == "dt")
 					Conv = "ndt";
-				}
 			}
 		}
 
@@ -350,6 +343,8 @@ internal sealed class TypeModel : IEquatable<TypeModel>
 			prop.ParsePath(path, valueType, isNullable);
 			if (prop.IsMethod && prop.Error == null && (prop.Kind is not ("text" or "attr" or "selftext") || prop.Conv is not ("int" or "float")))
 				prop.Error = "TryGetXxx の形のメソッドで読めるのは int と float の値です";
+			if (prop.Nil && prop.Error == null && prop.Conv != "ndt")
+				prop.Error = "Nil を指定できるのは、子要素のテキストを DateTimeOffset? として読むメンバーだけです";
 			props.Add(prop);
 		}
 

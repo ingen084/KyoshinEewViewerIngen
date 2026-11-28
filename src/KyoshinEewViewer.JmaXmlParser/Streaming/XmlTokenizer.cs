@@ -46,7 +46,7 @@ public ref struct XmlTokenizer
 	public XmlTokenizer(ReadOnlySpan<byte> data)
 	{
 		_data = data;
-		_position = data.StartsWith("﻿"u8) ? 3 : 0;
+		_position = data.StartsWith("\uFEFF"u8) ? 3 : 0;
 	}
 
 	/// <summary>
@@ -69,8 +69,6 @@ public ref struct XmlTokenizer
 	/// 開始タグが空要素 (<c>&lt;a/&gt;</c>) かどうか。属性を読み終えた後に確定する
 	/// </summary>
 	public bool IsEmptyElement { get; private set; }
-
-	public bool IsCData { get; private set; }
 
 	public readonly int NameStart => _nameStart;
 	public readonly int NameLength => _nameLength;
@@ -108,7 +106,6 @@ public ref struct XmlTokenizer
 					continue;
 				_textStart = start;
 				_textLength = end - start;
-				IsCData = false;
 				Kind = XmlTokenKind.Text;
 				return true;
 			}
@@ -430,7 +427,6 @@ public ref struct XmlTokenizer
 			_textStart = start;
 			_textLength = rel;
 			_position = start + rel + 3;
-			IsCData = true;
 			Kind = XmlTokenKind.Text;
 			return true;
 		}

@@ -11,7 +11,7 @@ public sealed partial class HeadData<TView>
 {
 	/// <summary>
 	/// 電文の概要を示す標題について、人間可読的な情報
-	/// <para>管理部とは異なる値の場合があるため、電文の処理系、及び配信系を制御するためのキーとして利用する場合は <seealso cref="ControlMeta.Title"/> を使用すること</para>
+	/// <para>管理部とは異なる値の場合があるため、電文の処理系、及び配信系を制御するためのキーとして利用する場合は <seealso cref="ControlMeta{TView}.Title"/> を使用すること</para>
 	/// <para>(地震火山) <seealso href="https://dmdata.jp/docs/jma/manual/0101-0183.pdf#page=7"/></para>
 	/// <para>(台風) <seealso href="https://dmdata.jp/docs/jma/manual/0266-0267.pdf#page=7"/></para>
 	/// </summary>
