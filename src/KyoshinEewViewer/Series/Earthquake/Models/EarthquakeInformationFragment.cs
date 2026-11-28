@@ -267,7 +267,6 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 				Depth = depth,
 				DepthError = depthError,
 
-				Comment = report.TsunamiBody.Comments?.ForecastCommentText,
 				FreeFormComment = report.TsunamiBody.Comments?.FreeFormComment,
 			});
 		}

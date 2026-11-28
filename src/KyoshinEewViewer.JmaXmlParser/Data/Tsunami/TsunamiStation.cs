@@ -1,7 +1,8 @@
-using System;
-
 namespace KyoshinEewViewer.JmaXmlParser.Data.Tsunami;
 
+/// <summary>
+/// 津波の観測値の潮位観測点
+/// </summary>
 [JmaXmlType]
 public sealed partial class TsunamiStation<TView>
 {
@@ -18,20 +19,14 @@ public sealed partial class TsunamiStation<TView>
 	public partial int Code { get; }
 
 	/// <summary>
-	/// 満潮時刻(Forecast のみ)
-	/// </summary>
-	[JmaXml("HighTideDateTime?")]
-	public partial DateTimeOffset? HighTideDateTime { get; }
-
-	/// <summary>
-	/// Observation: 観測した津波の第１波<br/>
-	/// Forecast: 津波の到達予想時刻
+	/// 観測した津波の第１波
 	/// </summary>
 	[JmaXml("FirstHeight!")]
 	public partial FirstHeight<TView> FirstHeight { get; }
 
 	/// <summary>
-	/// 観測したこれまでの最大波(Observation のみ)
+	/// 観測したこれまでの最大波<br/>
+	/// これまでの最大波を観測していない場合は null
 	/// </summary>
 	[JmaXml("MaxHeight?")]
 	public partial MaxHeight<TView>? MaxHeight { get; }

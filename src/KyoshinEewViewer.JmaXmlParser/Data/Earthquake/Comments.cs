@@ -1,5 +1,8 @@
 namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
 
+/// <summary>
+/// 地震情報の付加文
+/// </summary>
 [JmaXmlType]
 public sealed partial class Comments<TView>
 {
@@ -14,18 +17,6 @@ public sealed partial class Comments<TView>
 	/// </summary>
 	[JmaXml("ForecastComment?/Code!")]
 	public partial string? ForecastCommentCode { get; }
-
-	/// <summary>
-	/// 固定付加文(本文)
-	/// </summary>
-	[JmaXml("WarningComment?/Text!")]
-	public partial string? WarningCommentText { get; }
-
-	/// <summary>
-	/// 固定付加文(コード)
-	/// </summary>
-	[JmaXml("WarningComment?/Code!")]
-	public partial string? WarningCommentCode { get; }
 
 	/// <summary>
 	/// 固定付加文(その他･本文)

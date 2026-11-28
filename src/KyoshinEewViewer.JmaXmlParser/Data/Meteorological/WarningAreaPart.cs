@@ -24,5 +24,5 @@ public sealed partial class WarningAreaPart<TView>
 	/// 暴風域･強風域･暴風警戒域の範囲
 	/// </summary>
 	[JmaXml("jmx_eb:Circle!")]
-	public partial TyphoonCircle<TView> Circle { get; }
+	public partial WarningAreaCircle<TView> Circle { get; }
 }

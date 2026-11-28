@@ -24,7 +24,7 @@ public sealed partial class TsunamiBody<TView>
 	/// コメント
 	/// </summary>
 	[JmaXml("Comments?")]
-	public partial Comments<TView>? Comments { get; }
+	public partial TsunamiComments<TView>? Comments { get; }
 
 	/// <summary>
 	/// 自由文形式で追加的に情報を記載する必要がある場合等

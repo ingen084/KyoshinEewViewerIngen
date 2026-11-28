@@ -1,18 +1,20 @@
 namespace KyoshinEewViewer.JmaXmlParser.Data.Meteorological;
 
+/// <summary>
+/// 予報円・強風域の円
+/// </summary>
 [JmaXmlType]
 public sealed partial class TyphoonCircle<TView>
 {
 	/// <summary>
-	/// 風域の種類<br/>
+	/// 円の種類<br/>
 	/// <list type="bullet">
 	/// <item>強風域</item>
 	/// <item>予報円</item>
 	/// </list>
-	/// <see cref="WarningAreaPart{TView}.Circle"/> では null
 	/// </summary>
-	[JmaXml("@type?")]
-	public partial string? Type { get; }
+	[JmaXml("@type!")]
+	public partial string Type { get; }
 
 	/// <summary>
 	/// 強風域及び予報円の中心位置
