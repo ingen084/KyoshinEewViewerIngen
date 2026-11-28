@@ -150,7 +150,7 @@ bool プロパティに応じたスタイル切り替えには、コンバータ
 internal partial struct EarthquakeStationsView;
 
 var report = JmaXml.Read<EarthquakeStationsView>(stream);
-foreach (var pref in report.EarthquakeBody.Intensity?.Observation?.Prefs ?? default) { ... }
+foreach (var pref in report.EarthquakeBody.Intensity?.Observation.Prefs ?? default) { ... }
 ```
 
 - **読み取りの単位は読み取り箇所ごとに宣言する**。同じ単位を複数の箇所で使うと、どこか1か所で参照したメンバーがすべての箇所で読み取られる。名前は UI の View (`TyphoonView` など) と重ならないようにする
