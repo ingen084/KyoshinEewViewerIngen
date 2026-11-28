@@ -12,8 +12,8 @@ public sealed partial class IntensityObservation<TView>
 	/// <summary>
 	/// 最大震度
 	/// </summary>
-	[JmaXml("MaxInt?")]
-	public partial string? MaxInt { get; }
+	[JmaXml("MaxInt!")]
+	public partial string MaxInt { get; }
 
 	/// <summary>
 	/// 最大長周期地震動階級

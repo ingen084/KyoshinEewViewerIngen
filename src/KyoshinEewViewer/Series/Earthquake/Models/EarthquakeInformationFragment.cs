@@ -91,8 +91,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						IsTest = report.Control.Status == "試験",
 						IsTraining = report.Control.Status == "訓練",
 
-						OccurrenceTime = earthquake.OriginTime?.DateTime
-							?? throw new EarthquakeInformationFragmentProcessException("OccurrenceTime がみつかりません"),
+						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
 						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
@@ -144,8 +143,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 							?? throw new EarthquakeInformationFragmentProcessException("Place がみつかりません"),
 						DetectionTime = report.Head.TargetDateTime?.DateTime
 							?? throw new EarthquakeInformationFragmentProcessException("TargetDateTime がみつかりません"),
-						MaxIntensity = observation.MaxInt?.ToJmaIntensity()
-							?? throw new EarthquakeInformationFragmentProcessException("MaxIntensity がみつかりません"),
+						MaxIntensity = observation.MaxInt.ToJmaIntensity(),
 						IsOnlypoint = isOnlyPosition,
 						Comment = report.EarthquakeBody.Comments?.ForecastCommentText,
 						FreeFormComment = report.EarthquakeBody.Comments?.FreeFormComment,
@@ -170,8 +168,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						IsTest = report.Control.Status == "試験",
 						IsTraining = report.Control.Status == "訓練",
 
-						OccurrenceTime = earthquake.OriginTime?.DateTime
-							?? throw new EarthquakeInformationFragmentProcessException("OccurrenceTime がみつかりません"),
+						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
 						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
@@ -182,7 +179,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 							?? throw new EarthquakeInformationFragmentProcessException("Location がみつかりません"),
 						LocationError = locationError,
 
-						MaxIntensity = report.EarthquakeBody.Intensity?.Observation?.MaxInt?.ToJmaIntensity() ?? JmaIntensity.Unknown,
+						MaxIntensity = report.EarthquakeBody.Intensity?.Observation.MaxInt.ToJmaIntensity() ?? JmaIntensity.Unknown,
 						IsForeign = report.Head.Title == "遠地地震に関する情報",
 						IsVolcano = (volcanoMatches?.Count ?? 0) > 0,
 						VolcanoName = volcanoMatches?.FirstOrDefault()?.Groups[2].Value,
@@ -206,8 +203,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						IsTest = report.Control.Status == "試験",
 						IsTraining = report.Control.Status == "訓練",
 
-						OccurrenceTime = earthquake.OriginTime?.DateTime
-							?? throw new EarthquakeInformationFragmentProcessException("OccurrenceTime がみつかりません"),
+						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
 						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
@@ -218,8 +214,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 							?? throw new EarthquakeInformationFragmentProcessException("Location がみつかりません"),
 						LocationError = locationError,
 
-						MaxIntensity = report.EarthquakeBody.Intensity?.Observation?.MaxInt?.ToJmaIntensity() ?? JmaIntensity.Unknown,
-						MaxLpgmIntensity = report.EarthquakeBody.Intensity?.Observation?.MaxLgInt?.ToLpgmIntensity() ?? LpgmIntensity.Unknown,
+						MaxIntensity = report.EarthquakeBody.Intensity?.Observation.MaxInt.ToJmaIntensity() ?? JmaIntensity.Unknown,
+						MaxLpgmIntensity = report.EarthquakeBody.Intensity?.Observation.MaxLgInt?.ToLpgmIntensity() ?? LpgmIntensity.Unknown,
 						IsForeign = false,
 						IsVolcano = false,
 
@@ -260,8 +256,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 				IsTest = report.Control.Status == "試験",
 				IsTraining = report.Control.Status == "訓練",
 
-				OccurrenceTime = earthquake.OriginTime?.DateTime
-							?? throw new EarthquakeInformationFragmentProcessException("OccurrenceTime がみつかりません"),
+				OccurrenceTime = earthquake.OriginTime.DateTime,
 				Place = earthquake.Hypocenter.Area.Name,
 				Location = location
 							?? throw new EarthquakeInformationFragmentProcessException("Location がみつかりません"),

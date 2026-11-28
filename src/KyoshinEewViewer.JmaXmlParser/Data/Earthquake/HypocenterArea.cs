@@ -29,34 +29,6 @@ public sealed partial class HypocenterArea<TView>
 	public partial JmaXmlList<Coordinate<TView>> Coordinates { get; }
 
 	/// <summary>
-	/// 短縮用震央地名<br/>
-	/// EEW以外は null
-	/// </summary>
-	[JmaXml("ReduceName?")]
-	public partial string? ReduceName { get; }
-
-	/// <summary>
-	/// 短縮用震央地名コード<br/>
-	/// EEW以外は null
-	/// </summary>
-	[JmaXml("ReduceCode?")]
-	public partial string? ReduceCode { get; }
-
-	/// <summary>
-	/// 内陸判定<br/>
-	/// 例: 内陸、海域<br/>
-	/// 以下の場合は null
-	/// <list type="bullet">
-	///		<item>EEW以外</item>
-	///		<item>「緊急地震速報（地震動予報）」、および「緊急地震速報（予報）」において、非常に強い揺れを検知・最大予測震度のみの場合</item>
-	///		<item>「仮定震源要素」の場合</item>
-	/// </list>
-	/// は null
-	/// </summary>
-	[JmaXml("LandOrSea?")]
-	public partial string? LandOrSea { get; }
-
-	/// <summary>
 	/// 詳細震央地名<br/>
 	/// 国外で発生した地震について、震源地の詳細な位置
 	/// </summary>

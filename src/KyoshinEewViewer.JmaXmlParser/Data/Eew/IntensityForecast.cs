@@ -1,4 +1,4 @@
-namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
+namespace KyoshinEewViewer.JmaXmlParser.Data.Eew;
 
 [JmaXmlType]
 public sealed partial class IntensityForecast<TView>
@@ -87,5 +87,5 @@ public sealed partial class IntensityForecast<TView>
 	/// 府県予報区の諸要素
 	/// </summary>
 	[JmaXml("Pref*")]
-	public partial JmaXmlList<Pref<TView>> Prefs { get; }
+	public partial JmaXmlList<ForecastPref<TView>> Prefs { get; }
 }

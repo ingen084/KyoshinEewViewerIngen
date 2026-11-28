@@ -52,7 +52,7 @@ public class EewAreaAndRealtimeIntensityTest
 					</Intensity>
 				</Body>
 			</Report>
-			"""u8).EarthquakeBody.Intensity!.Forecast!;
+			"""u8).EewBody.Intensity!.Forecast!;
 
 		(int PrefCode, int AreaCode, string Name, string KindCode, string From, string To, string? LgFrom, string? LgTo, DateTimeOffset? ArrivalTime, string? Condition)[] expected =
 		[
@@ -67,9 +67,8 @@ public class EewAreaAndRealtimeIntensityTest
 			var area = Assert.Single(pref.Areas);
 			Assert.Equal(e.AreaCode, area.Code);
 			Assert.Equal(e.Name, area.Name);
-			Assert.Equal("緊急地震速報（警報）", area.Category!.Kind.Name);
+			Assert.Equal("緊急地震速報（警報）", area.Category.Kind.Name);
 			Assert.Equal(e.KindCode, area.Category.Kind.Code);
-			Assert.Null(area.Category.LastKind);
 			Assert.Equal(e.From, area.ForecastIntFrom);
 			Assert.Equal(e.To, area.ForecastIntTo);
 			Assert.Equal(e.LgFrom, area.ForecastLgIntFrom);
@@ -111,11 +110,10 @@ public class EewAreaAndRealtimeIntensityTest
 					</Intensity>
 				</Body>
 			</Report>
-			"""u8).EarthquakeBody.Intensity!;
+			"""u8).EewBody.Intensity!;
 
 		Assert.Null(intensity.Forecast);
 		var observation = intensity.Observation!;
-		Assert.Null(observation.MaxInt);
 		Assert.Equal(
 			["Pref/Code", "Pref/Area/Code", "Pref/Area/City/Code", "Pref/Area/City/IntensityStation/Code"],
 			observation.CodeDefineTypes.Select(t => t.XPath));
@@ -141,7 +139,7 @@ public class EewAreaAndRealtimeIntensityTest
 					</Intensity>
 				</Body>
 			</Report>
-			"""u8).EarthquakeBody.Intensity!.Observation!.Prefs[0].Areas[0].Cities[0].IntensityStations[0];
+			"""u8).EewBody.Intensity!.Observation!.Prefs[0].Areas[0].Cities[0].IntensityStations[0];
 		Assert.Equal("5-", station.Int);
 		Assert.Null(station.K);
 	}

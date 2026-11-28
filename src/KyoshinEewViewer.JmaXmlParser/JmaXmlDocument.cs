@@ -1,5 +1,6 @@
 using KyoshinEewViewer.JmaXmlParser.Data;
 using KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
+using KyoshinEewViewer.JmaXmlParser.Data.Eew;
 using KyoshinEewViewer.JmaXmlParser.Data.Meteorological;
 using KyoshinEewViewer.JmaXmlParser.Data.Tsunami;
 
@@ -32,6 +33,13 @@ public sealed partial class JmaXmlDocument<TView>
 	/// <exception cref="JmaXmlParseException">ノードが見つからなかった場合</exception>
 	[JmaXml("Body!")]
 	public partial EarthquakeBody<TView> EarthquakeBody { get; }
+
+	/// <summary>
+	/// 緊急地震速報とリアルタイム震度電文の内容部を取得する
+	/// </summary>
+	/// <exception cref="JmaXmlParseException">ノードが見つからなかった場合</exception>
+	[JmaXml("Body!")]
+	public partial EewBody<TView> EewBody { get; }
 
 	/// <summary>
 	/// 津波情報の電文の内容部を取得する

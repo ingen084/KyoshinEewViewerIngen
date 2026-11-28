@@ -195,10 +195,10 @@ public class EarthquakeInformationFragmentTests
 	{
 		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("震源に関する情報", Comments)));
 		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("震源・震度に関する情報", Earthquake.Replace(">5.1<", "><"))));
-		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("震源・震度に関する情報", Earthquake.Replace("OriginTime", "Other"))));
+		Assert.Throws<JmaXmlParseException>(() => Create(Report("震源・震度に関する情報", Earthquake.Replace("OriginTime", "Other"))));
 		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("震源・震度に関する情報", Earthquake.Replace("jmx_eb:Coordinate", "Other"))));
 		Assert.Throws<EarthquakeWatchException>(() => Create(Report("震度速報", Comments)));
-		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("震度速報", Intensity.Replace("<MaxInt>5-</MaxInt>", ""))));
+		Assert.Throws<JmaXmlParseException>(() => Create(Report("震度速報", Intensity.Replace("<MaxInt>5-</MaxInt>", ""))));
 		Assert.Throws<EarthquakeInformationFragmentProcessException>(() => Create(Report("津波警報・注意報・予報a", Earthquake)));
 		Assert.Throws<JmaXmlParseException>(() => Create("<Report><Head><Title>見出し</Title></Head></Report>"));
 		Assert.Throws<JmaXmlParseException>(() => Create("<Other/>"));

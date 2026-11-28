@@ -1,7 +1,7 @@
 namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
 
 /// <summary>
-/// 地震情報における都道府県
+/// 地震情報とリアルタイム震度電文の都道府県
 /// </summary>
 [JmaXmlType]
 public sealed partial class Pref<TView>
