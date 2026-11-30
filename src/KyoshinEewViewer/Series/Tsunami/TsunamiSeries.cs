@@ -372,7 +372,7 @@ public partial class TsunamiSeries : SeriesBase
 			)
 				continue;
 
-			var height = i.MaxHeight?.TsunamiHeight?.Description;
+			var height = i.MaxHeight?.TsunamiHeight.Description;
 			// 津波予報時かつ高さの情報がない場合は海面変動の文言を入れる
 			if (height == null && i.Category.Kind.Code is "71" or "72" or "73")
 				height = "若干の海面変動";
@@ -412,7 +412,7 @@ public partial class TsunamiSeries : SeriesBase
 						(s.FirstHeight.Condition == "第１波の到達を確認" ? tsunami.ReportedAt.AddHours(-3) : (DateTime?)null) ??
 						tsunami.ReportedAt, // 算出できなければ電文の作成時刻を入れる,
 					HighTideTime = s.HighTideDateTime,
-					FirstHeight = Utils.ConvertToShortWidthString(i.MaxHeight?.TsunamiHeight?.Description ?? ""),
+					FirstHeight = Utils.ConvertToShortWidthString(i.MaxHeight?.TsunamiHeight.Description ?? ""),
 					FirstHeightDetail = Utils.ConvertToShortWidthString(s.FirstHeight.ArrivalTime?.ToString("HH:mm 到達見込み") ?? s.FirstHeight.Condition ?? ""),
 				});
 			}

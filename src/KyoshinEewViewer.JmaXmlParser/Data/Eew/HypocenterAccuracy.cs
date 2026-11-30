@@ -1,4 +1,4 @@
-namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
+namespace KyoshinEewViewer.JmaXmlParser.Data.Eew;
 
 [JmaXmlType]
 public sealed partial class HypocenterAccuracy<TView>

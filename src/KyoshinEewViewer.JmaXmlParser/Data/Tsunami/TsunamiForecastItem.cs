@@ -13,7 +13,7 @@ public sealed partial class TsunamiForecastItem<TView>
 	/// 津波警報等の種類
 	/// </summary>
 	[JmaXml("Category!")]
-	public partial Category<TView> Category { get; }
+	public partial TsunamiCategory<TView> Category { get; }
 
 	/// <summary>
 	/// 津波の到達予想時刻（津波予報区）<br/>
@@ -27,11 +27,11 @@ public sealed partial class TsunamiForecastItem<TView>
 	/// 全ての津波予報区の津波警報・注意報を解除した後に津波予報（若干の海面変動）を発表する場合は出現しない
 	/// </summary>
 	[JmaXml("MaxHeight?")]
-	public partial MaxHeight<TView>? MaxHeight { get; }
+	public partial ForecastMaxHeight<TView>? MaxHeight { get; }
 
 	/// <summary>
 	/// 潮位観測点
 	/// </summary>
 	[JmaXml("Station*")]
-	public partial JmaXmlList<TsunamiStation<TView>> Stations { get; }
+	public partial JmaXmlList<TsunamiForecastStation<TView>> Stations { get; }
 }

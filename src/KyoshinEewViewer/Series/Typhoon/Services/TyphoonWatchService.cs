@@ -150,10 +150,10 @@ public partial class TyphoonWatchService : ObservableObject
 				return (direction, radius);
 			}
 
-			TyphoonRenderCircle? ParseCircleElement(Location center, TyphoonCircle<TyphoonTelegramView> circle)
+			TyphoonRenderCircle? ParseCircleElement(Location center, JmaXmlList<Axis<TyphoonTelegramView>> circleAxes)
 			{
 				// 取得できる方向要素を取得
-				var axes = circle.Axes.Select(ParseAxis).Where(x => x is not null).Select(x => x!.Value).ToArray();
+				var axes = circleAxes.Select(ParseAxis).Where(x => x is not null).Select(x => x!.Value).ToArray();
 				// 取得できなければnull
 				if (axes.Length <= 0)
 					return null;
@@ -196,8 +196,8 @@ public partial class TyphoonWatchService : ObservableObject
 				var windProperty = info.MeteorologicalInfoKindProperties.FirstOrDefault(p => p.Type == "風");
 				if (windProperty != null)
 				{
-					strongCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "強風域").Circle);
-					stormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風域").Circle);
+					strongCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "強風域").Circle.Axes);
+					stormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風域").Circle.Axes);
 				}
 				var windPart = windProperty?.WindPart;
 
@@ -227,12 +227,12 @@ public partial class TyphoonWatchService : ObservableObject
 				var centerPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "中心").CenterPart ?? throw new Exception("中心が取得できません");
 				var area = info.TyphoonCircles.First(c => c.Type == "予報円");
 				var center = CoordinateConverter.GetLocation(area.BasePoints.First(p => p.Type == "中心位置（度）").Value) ?? throw new Exception("中心座標が取得できませんでした");
-				forecastCircle = ParseCircleElement(center, area);
+				forecastCircle = ParseCircleElement(center, area.Axes);
 
 				// 消滅時などの場合は存在しない
 				var windProperty = info.MeteorologicalInfoKindProperties.FirstOrDefault(p => p.Type == "風");
 				if (windProperty != null)
-					forecastStormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風警戒域").Circle);
+					forecastStormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風警戒域").Circle.Axes);
 				var windPart = windProperty?.WindPart;
 
 				return new(

@@ -80,8 +80,8 @@ public partial class EewTelegramSubscriber : ObservableObject
 					}
 					Logger.LogInformation("dmdataからEEWを受信しました: {EventId} ({Status})", report.Head.EventId, report.Control.Status);
 
-					var earthquake = report.EarthquakeBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
-					var warningAreas = report.EarthquakeBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category?.Kind.Code is "10" or "11" or "19")).ToArray();
+					var earthquake = report.EewBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
+					var warningAreas = report.EewBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category.Kind.Code is "10" or "11" or "19")).ToArray();
 					var eew = new Models.Eew
 					{
 						Id = report.Head.EventId,
@@ -90,28 +90,28 @@ public partial class EewTelegramSubscriber : ObservableObject
 						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice})",
 						ReceiveTime = Timer.CurrentTime,
 						SerialNo = int.Parse(report.Head.Serial),
-						IsFinal = report.EarthquakeBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
-						MaxIntensity = report.EarthquakeBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
-						IsIntensityOver = report.EarthquakeBody.Intensity?.Forecast?.ForecastIntTo == "over",
+						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
+						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
+						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
 						// TODO LPGM
 						Hypocenter = new EewHypocenter
 						{
-							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
+							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
 							Place = earthquake.Hypocenter.Area.Name,
 							Location = CoordinateConverter.GetLocation(earthquake.Hypocenter.Area.Coordinate.Value),
 							Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? (float.IsNaN(m) ? null : m) : null,
 							Depth = CoordinateConverter.GetDepth(earthquake.Hypocenter.Area.Coordinate.Value) ?? -1,
 							IsTemporary = earthquake.Condition == "仮定震源要素",
-							Accuracy = earthquake.Hypocenter.Accuracy is { } accuracy ? new EewHypocenterAccuracy
+							Accuracy = new EewHypocenterAccuracy
 							{
-								IsLocked = accuracy.EpicenterRank2 == 9,
-								LocationAccuracy = accuracy.EpicenterRank,
-								DepthAccuracy = accuracy.DepthRank,
-								MagnitudeAccuracy = accuracy.MagnitudeCalculationRank,
-							} : null,
+								IsLocked = earthquake.Hypocenter.Accuracy.EpicenterRank2 == 9,
+								LocationAccuracy = earthquake.Hypocenter.Accuracy.EpicenterRank,
+								DepthAccuracy = earthquake.Hypocenter.Accuracy.DepthRank,
+								MagnitudeAccuracy = earthquake.Hypocenter.Accuracy.MagnitudeCalculationRank,
+							},
 						},
-						IntensityForecastMap = report.EarthquakeBody.Intensity?.Forecast?.Prefs
-							.SelectMany(p => p.Areas.Select(a => (a.Code, (a.ForecastIntTo == "over" ? a.ForecastIntFrom : a.ForecastIntTo)?.ToJmaIntensity() ?? JmaIntensity.Unknown)))
+						IntensityForecastMap = report.EewBody.Intensity?.Forecast?.Prefs
+							.SelectMany(p => p.Areas.Select(a => (a.Code, (a.ForecastIntTo == "over" ? a.ForecastIntFrom : a.ForecastIntTo).ToJmaIntensity())))
 							.Where(a => a.Item2 != JmaIntensity.Unknown)
 							.ToDictionary(k => k.Code, v => v.Item2),
 						WarningAreas = (warningAreas?.Any() ?? false) ? new EewWarningAreas
@@ -121,7 +121,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 							Codes = warningAreas?.Select(a => a.Code).ToArray() ?? [],
 							Names = EewAreaGroups.Compressor.Compress(warningAreas?.Select(a => a.Name).ToArray() ?? []),
 						} : null,
-						IsWarning = report.EarthquakeBody.Comments?.WarningCommentCode?.Contains("0201") ?? false,
+						IsWarning = report.EewBody.Comments?.WarningCommentCode.Contains("0201") ?? false,
 					};
 
 					EewController.Update(eew, t.ArrivalTime);
@@ -181,8 +181,8 @@ public partial class EewTelegramSubscriber : ObservableObject
 					}
 					Logger.LogInformation("dmdataからEEW警報を受信しました: {EventId} ({Status})", report.Head.EventId, report.Control.Status);
 
-					var earthquake = report.EarthquakeBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
-					var warningAreas = report.EarthquakeBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category?.Kind.Code is "10" or "11" or "19")).ToArray();
+					var earthquake = report.EewBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
+					var warningAreas = report.EewBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category.Kind.Code is "10" or "11" or "19")).ToArray();
 					EewController.UpdateWarning(new Models.Eew
 					{
 						Id = report.Head.EventId,
@@ -191,12 +191,12 @@ public partial class EewTelegramSubscriber : ObservableObject
 						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice}) 警報電文",
 						ReceiveTime = Timer.CurrentTime,
 						SerialNo = int.Parse(report.Head.Serial),
-						IsFinal = report.EarthquakeBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
-						MaxIntensity = report.EarthquakeBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
-						IsIntensityOver = report.EarthquakeBody.Intensity?.Forecast?.ForecastIntTo == "over",
+						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
+						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
+						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
 						Hypocenter = new EewHypocenter
 						{
-							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
+							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
 							Place = earthquake.Hypocenter.Area.Name,
 							Location = CoordinateConverter.GetLocation(earthquake.Hypocenter.Area.Coordinate.Value),
 							Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? (float.IsNaN(m) ? null : m) : null,

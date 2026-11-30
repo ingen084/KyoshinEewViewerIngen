@@ -37,7 +37,7 @@ public class JmaXmlReadBenchmark
 	{
 		var report = JmaXml.Read<BenchmarkStationsView>(_data);
 		var length = 0;
-		foreach (var pref in report.EarthquakeBody.Intensity?.Observation?.Prefs ?? default)
+		foreach (var pref in report.EarthquakeBody.Intensity?.Observation.Prefs ?? default)
 		{
 			foreach (var area in pref.Areas)
 			{

@@ -115,11 +115,10 @@ public class JmaXmlReadingTest
 
 		Assert.Throws<JmaXmlParseException>(() => report.Control);
 		var earthquake = report.EarthquakeBody.Earthquake!;
-		Assert.Null(earthquake.OriginTime);
+		Assert.Throws<JmaXmlParseException>(() => earthquake.OriginTime);
 		Assert.Throws<JmaXmlParseException>(() => earthquake.Magnitude);
 		Assert.Throws<JmaXmlParseException>(() => earthquake.Hypocenter.Area.Name);
 		Assert.Null(Assert.Single(earthquake.Hypocenter.Area.Coordinates).Type);
-		Assert.Null(earthquake.Hypocenter.Accuracy);
 		Assert.Null(report.EarthquakeBody.Comments);
 		Assert.Null(report.EarthquakeBody.Intensity);
 	}
@@ -129,20 +128,21 @@ public class JmaXmlReadingTest
 	{
 		var withoutContainers = Read("<Report><Body><Comments/><Intensity><Forecast><Pref><Area><Name>地域</Name></Area></Pref></Forecast></Intensity></Body></Report>");
 		Assert.Null(withoutContainers.EarthquakeBody.Comments!.ForecastCommentText);
-		var forecast = withoutContainers.EarthquakeBody.Intensity!.Forecast!;
+		var forecast = withoutContainers.EewBody.Intensity!.Forecast!;
 		Assert.Throws<JmaXmlParseException>(() => forecast.ForecastIntFrom);
+		Assert.Null(forecast.ForecastLgIntFrom);
 		var area = forecast.Prefs[0].Areas[0];
-		Assert.Null(area.ForecastIntFrom);
+		Assert.Throws<JmaXmlParseException>(() => area.ForecastIntFrom);
 		Assert.Null(area.ForecastLgIntFrom);
-		Assert.Null(area.Category);
 
-		var emptyContainers = Read("<Report><Body><Comments><ForecastComment/></Comments><Intensity><Forecast><ForecastInt><From>4</From><To>over</To></ForecastInt><Pref><Area><ForecastInt/><ForecastLgInt/></Area></Pref></Forecast></Intensity></Body></Report>");
+		var emptyContainers = Read("<Report><Body><Comments><ForecastComment/></Comments><Intensity><Forecast><ForecastInt><From>4</From><To>over</To></ForecastInt><ForecastLgInt/><Pref><Area><ForecastInt><From>3</From><To>3</To></ForecastInt><ForecastLgInt/></Area></Pref></Forecast></Intensity></Body></Report>");
 		Assert.Throws<JmaXmlParseException>(() => emptyContainers.EarthquakeBody.Comments!.ForecastCommentText);
-		forecast = emptyContainers.EarthquakeBody.Intensity!.Forecast!;
+		forecast = emptyContainers.EewBody.Intensity!.Forecast!;
 		Assert.Equal("4", forecast.ForecastIntFrom);
 		Assert.Equal("over", forecast.ForecastIntTo);
+		Assert.Throws<JmaXmlParseException>(() => forecast.ForecastLgIntFrom);
 		area = forecast.Prefs[0].Areas[0];
-		Assert.Throws<JmaXmlParseException>(() => area.ForecastIntFrom);
+		Assert.Equal("3", area.ForecastIntFrom);
 		Assert.Throws<JmaXmlParseException>(() => area.ForecastLgIntFrom);
 	}
 

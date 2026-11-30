@@ -33,15 +33,15 @@ public sealed partial class EarthquakeBody<TView>
 	public partial EarthquakeData<TView>? Earthquake { get; }
 
 	/// <summary>
-	/// 震度・長周期地震動階級に関する情報
+	/// 震度・長周期地震動階級に関する情報<br/>
+	/// 存在しない場合は null。震度速報、震源・震度に関する情報、長周期地震動に関する観測情報以外には出現しない
 	/// </summary>
 	[JmaXml("Intensity?")]
 	public partial Intensity<TView>? Intensity { get; }
 
 	/// <summary>
 	/// 次回発表予定<br/>
-	/// 続報を発表する予定がある場合は、次回発表予定時刻に関する情報<br/>
-	/// EEWでは最終報の場合のみ
+	/// 続報を発表する予定がある場合は、次回発表予定時刻に関する情報
 	/// </summary>
 	[JmaXml("NextAdvisory?")]
 	public partial string? NextAdvisory { get; }

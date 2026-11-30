@@ -150,7 +150,7 @@ bool プロパティに応じたスタイル切り替えには、コンバータ
 internal partial struct EarthquakeStationsView;
 
 var report = JmaXml.Read<EarthquakeStationsView>(stream);
-foreach (var pref in report.EarthquakeBody.Intensity?.Observation?.Prefs ?? default) { ... }
+foreach (var pref in report.EarthquakeBody.Intensity?.Observation.Prefs ?? default) { ... }
 ```
 
 - **読み取りの単位は読み取り箇所ごとに宣言する**。同じ単位を複数の箇所で使うと、どこか1か所で参照したメンバーがすべての箇所で読み取られる。名前は UI の View (`TyphoonView` など) と重ならないようにする
@@ -322,6 +322,15 @@ Url = "wss://wsdmdatajp/v2/socket"
 // 悪い例 — 本番URL
 Url = "wss://ws.api.dmdata.jp/v2/socket"
 ```
+
+### テストデータの地名
+
+**テストデータに実在の地名を使わない**。震央地名・都道府県・細分区域・市町村・観測点名・地方名のほか、テストデータのファイル名も対象。「テスト県」「サンプル県」「架空県」「ダミー県」に「北部」「テスト地方」「テスト市」などを組み合わせた架空の地名を使う。
+
+- 地域コード・座標は実在の値のままでよい (本体がコードから位置や名前を引くため)
+- 次の場合は実在の地名を使ってよい。その理由をコメントに書く
+  - 実在の地名の表を引く処理のテスト (例: 地域名をまとめる `EewAreaGroups`)
+  - 実際の電文やサンプルであると明記したデータ
 
 ## 実装の進め方
 
