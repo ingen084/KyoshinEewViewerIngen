@@ -19,7 +19,13 @@ public sealed partial class HypocenterAccuracy<TView>
 	/// </list>
 	/// </summary>
 	[JmaXml("Epicenter!@rank!")]
-	public partial int EpicenterRank { get; }
+	public partial string EpicenterRank { get; }
+
+	/// <summary>
+	/// <see cref="EpicenterRank"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Epicenter!@rank!")]
+	public partial int EpicenterRankAsInt { get; }
 
 	/// <summary>
 	/// 震源位置の精度のランク2 <c>0~4,9</c><br/>
@@ -34,7 +40,13 @@ public sealed partial class HypocenterAccuracy<TView>
 	/// <para>（※1,9 以外については気象庁の部内システムでの利用（予告無く変更することがある））</para>
 	/// </summary>
 	[JmaXml("Epicenter!@rank2!")]
-	public partial int EpicenterRank2 { get; }
+	public partial string EpicenterRank2 { get; }
+
+	/// <summary>
+	/// <see cref="EpicenterRank2"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Epicenter!@rank2!")]
+	public partial int EpicenterRank2AsInt { get; }
 
 	/// <summary>
 	/// 震源深さの精度のランク <c>0~8</c>
@@ -51,7 +63,13 @@ public sealed partial class HypocenterAccuracy<TView>
 	/// </list>
 	/// </summary>
 	[JmaXml("Depth!@rank!")]
-	public partial int DepthRank { get; }
+	public partial string DepthRank { get; }
+
+	/// <summary>
+	/// <see cref="DepthRank"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Depth!@rank!")]
+	public partial int DepthRankAsInt { get; }
 
 	/// <summary>
 	/// マグニチュードの精度値 <c>0,2~6,8</c>
@@ -64,7 +82,13 @@ public sealed partial class HypocenterAccuracy<TView>
 	/// 8. P 波／S 波レベル超え、または仮定震源要素の場合</para>
 	/// </summary>
 	[JmaXml("MagnitudeCalculation!@rank!")]
-	public partial int MagnitudeCalculationRank { get; }
+	public partial string MagnitudeCalculationRank { get; }
+
+	/// <summary>
+	/// <see cref="MagnitudeCalculationRank"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("MagnitudeCalculation!@rank!")]
+	public partial int MagnitudeCalculationRankAsInt { get; }
 
 	/// <summary>
 	/// マグニチュード計算使用観測点数 <c>0~5</c>
@@ -78,5 +102,11 @@ public sealed partial class HypocenterAccuracy<TView>
 	/// </list>
 	/// </summary>
 	[JmaXml("NumberOfMagnitudeCalculation!")]
-	public partial int NumberOfMagnitudeCalculation { get; }
+	public partial string NumberOfMagnitudeCalculation { get; }
+
+	/// <summary>
+	/// <see cref="NumberOfMagnitudeCalculation"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("NumberOfMagnitudeCalculation!")]
+	public partial int NumberOfMagnitudeCalculationAsInt { get; }
 }

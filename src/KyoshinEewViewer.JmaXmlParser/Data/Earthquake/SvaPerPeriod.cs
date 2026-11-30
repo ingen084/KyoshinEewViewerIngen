@@ -13,7 +13,13 @@ public sealed partial class SvaPerPeriod<TView>
 	/// 周期帯
 	/// </summary>
 	[JmaXml("@PeriodicBand!")]
-	public partial int PeriodicBand { get; }
+	public partial string PeriodicBand { get; }
+
+	/// <summary>
+	/// <see cref="PeriodicBand"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("@PeriodicBand!")]
+	public partial int PeriodicBandAsInt { get; }
 
 	/// <summary>
 	/// 周期帯(単位)
@@ -25,5 +31,11 @@ public sealed partial class SvaPerPeriod<TView>
 	/// 絶対速度応答スペクトルの最大値
 	/// </summary>
 	[JmaXml(".")]
-	public partial float Value { get; }
+	public partial string Value { get; }
+
+	/// <summary>
+	/// <see cref="Value"/> を数値に変換した値
+	/// </summary>
+	[JmaXml(".")]
+	public partial float ValueAsFloat { get; }
 }

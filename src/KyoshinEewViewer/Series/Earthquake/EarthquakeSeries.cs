@@ -409,7 +409,7 @@ public partial class EarthquakeSeries : SeriesBase
 							{
 								var stationIntensity = station.Int?.ToJmaIntensity() ?? JmaIntensity.Unknown;
 
-								pointGroups.AddStation(stationIntensity, pref.Name, pref.Code, city.Name, city.Code, station.Name, station.Code);
+								pointGroups.AddStation(stationIntensity, pref.Name, pref.CodeAsInt, city.Name, city.CodeAsInt, station.Name, station.Code);
 
 								// 観測点座標の定義が存在する場合
 								if (Service?.Stations != null)
@@ -428,10 +428,10 @@ public partial class EarthquakeSeries : SeriesBase
 
 							// 色塗り用のデータをセット
 							if (Config.Earthquake.FillDetail)
-								mapMun[city.Code] = FixedObjectRenderer.IntensityPaintCache[cityIntensity].Background.Color;
+								mapMun[city.CodeAsInt] = FixedObjectRenderer.IntensityPaintCache[cityIntensity].Background.Color;
 
 							// 観測点座標の定義が存在しない場合
-							var cityLoc = RegionCenterLocations.Default.GetLocation(LandLayerType.MunicipalityEarthquakeTsunamiArea, city.Code);
+							var cityLoc = RegionCenterLocations.Default.GetLocation(LandLayerType.MunicipalityEarthquakeTsunamiArea, city.CodeAsInt);
 							if (cityLoc == null)
 								continue;
 							if (!cityItems.TryGetValue(cityIntensity, out var cities))
@@ -445,7 +445,7 @@ public partial class EarthquakeSeries : SeriesBase
 							}
 							else
 							{
-								foreach (var cityPoly in cityLayer.FindPolygon(city.Code))
+								foreach (var cityPoly in cityLayer.FindPolygon(city.CodeAsInt))
 								{
 									zoomPoints.Add(cityPoly.BoundingBox.TopLeft.CastLocation());
 									zoomPoints.Add(cityPoly.BoundingBox.BottomRight.CastLocation());
@@ -453,7 +453,7 @@ public partial class EarthquakeSeries : SeriesBase
 							}
 						}
 
-						var areaLoc = RegionCenterLocations.Default.GetLocation(LandLayerType.EarthquakeInformationSubdivisionArea, area.Code);
+						var areaLoc = RegionCenterLocations.Default.GetLocation(LandLayerType.EarthquakeInformationSubdivisionArea, area.CodeAsInt);
 						if (areaLoc != null)
 						{
 							if (!areaItems.TryGetValue(areaIntensity, out var areas))
@@ -464,7 +464,7 @@ public partial class EarthquakeSeries : SeriesBase
 						// 震度速報など、細分区域単位でパースする場合
 						if (onlyAreas)
 						{
-							pointGroups.AddArea(areaIntensity, pref.Name, pref.Code, area.Name, area.Code);
+							pointGroups.AddArea(areaIntensity, pref.Name, pref.CodeAsInt, area.Name, area.CodeAsInt);
 
 							if (areaLayer == null && areaLoc != null)
 							{
@@ -473,14 +473,14 @@ public partial class EarthquakeSeries : SeriesBase
 							}
 							if (areaLayer != null)
 							{
-								foreach (var p in areaLayer.FindPolygon(area.Code))
+								foreach (var p in areaLayer.FindPolygon(area.CodeAsInt))
 								{
 									zoomPoints.Add(p.BoundingBox.TopLeft.CastLocation());
 									zoomPoints.Add(p.BoundingBox.BottomRight.CastLocation());
 								}
 							}
 							if (Config.Earthquake.FillSokuhou)
-								mapSub[area.Code] = FixedObjectRenderer.IntensityPaintCache[areaIntensity].Background.Color;
+								mapSub[area.CodeAsInt] = FixedObjectRenderer.IntensityPaintCache[areaIntensity].Background.Color;
 						}
 					}
 				}

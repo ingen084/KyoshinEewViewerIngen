@@ -159,6 +159,7 @@ foreach (var pref in report.EarthquakeBody.Intensity?.Observation.Prefs ?? defau
 - 型引数を型パラメーターのまま受け取るメソッド (`void F<TView>(Pref<TView> pref)`) の中で参照したメンバーは、すべての単位の読み取り対象に加わる。共通処理には、値に変換してから渡す
 - 必須の要素や属性がない場合は、読み取り時ではなくメンバーを参照した時点で `JmaXmlParseException` になる
 - 型にメンバーを追加するときは、`[JmaXml("経路")]` を付けた partial プロパティを宣言する。経路の書式は `JmaXmlAttribute` のドキュメントコメントを参照する。型は JmaXmlParser の中に定義する
+- **数値として読める値 (コード・ランク・物理量など) は、既定の名前を string にし、同じ経路で `XxxAsInt` / `XxxAsFloat` を併記する** (例: `Code` と `CodeAsInt`)。数値は走査中に UTF-8 から直接変換するため、数値として使う箇所で数値側だけを参照すれば文字列は作られない。変換できない値は、null 許容型なら null、そうでなければ参照した時点で `JmaXmlParseException` になる
 - **`KyoshinEewViewer.JmaXmlParser` と `KyoshinEewViewer.JmaXmlParser.Generator` は、この2つだけで他のプロジェクトから使える状態を保つ**。`common.props` を取り込まず、本体のプロジェクトや NuGet パッケージへの参照を追加しない
 
 ### 命名規則

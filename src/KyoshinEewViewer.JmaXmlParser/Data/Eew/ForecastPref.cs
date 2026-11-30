@@ -17,7 +17,13 @@ public sealed partial class ForecastPref<TView>
 	/// 府県予報区コード
 	/// </summary>
 	[JmaXml("Code!")]
-	public partial int Code { get; }
+	public partial string Code { get; }
+
+	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
 
 	/// <summary>
 	/// 細分区域<br/>

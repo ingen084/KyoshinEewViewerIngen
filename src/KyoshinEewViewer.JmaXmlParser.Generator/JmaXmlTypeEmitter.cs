@@ -54,7 +54,13 @@ internal static class JmaXmlTypeEmitter
 				case "selftext":
 				case "selfname":
 					{
-						var missing = p.Required ? Throw(p.Kind == "attr" ? p.Attr + " 属性" : (p.Elem ?? p.Name) + " ノード") : absent;
+						var subject = p.Kind switch
+						{
+							"attr" => p.Attr + " 属性",
+							"selftext" => type.Name + " ノード",
+							_ => (p.Elem ?? p.Name) + " ノード",
+						};
+						var missing = p.Required ? Throw(subject) : absent;
 						string body;
 						if (p.Conv == "str" || p.Kind == "selfname")
 						{
@@ -64,13 +70,12 @@ internal static class JmaXmlTypeEmitter
 						else
 						{
 							sb.AppendLine("\t" + JmaXmlNames.Hidden + ValueType(p.Conv) + " " + p.Field + ";");
-							sb.AppendLine("\t" + JmaXmlNames.Hidden + "bool " + p.HasField + ";");
-							if (p.IsMethod)
-							{
-								sb.AppendLine("\tpublic partial bool " + p.Name + "(out " + p.CsType + " value) { " + miss + "value = " + p.Field + "; return " + p.HasField + "; }");
-								break;
-							}
-							body = "if (" + p.HasField + ") return " + p.Field + "; ";
+							sb.AppendLine("\t" + JmaXmlNames.Hidden + "byte " + p.StateField + ";");
+							// 変換できなかった値は、null 許容型なら null、そうでなければ欠落とは別の例外にする。Nil を指定したメンバーの null は xsi:nil を表すため例外にする
+							var invalid = p.IsNullable && p.Conv != "ndt"
+								? "return null;"
+								: "throw " + JmaXmlNames.Support + ".NotConvertible(\"" + subject + "\", \"" + (p.Conv is "dt" or "ndt" ? "日時" : "数値") + "\");";
+							body = "if (" + p.StateField + " == 1) return " + p.Field + "; if (" + p.StateField + " == 2) " + invalid + " ";
 						}
 						sb.AppendLine("\tpublic partial " + p.CsType + " " + p.Name + " { get { " + body + miss + missing + " } }");
 						break;

@@ -63,9 +63,9 @@ public class EewAreaAndRealtimeIntensityTest
 		Assert.Equal(expected.Length, forecast.Prefs.Count);
 		foreach (var (pref, e) in forecast.Prefs.Zip(expected))
 		{
-			Assert.Equal(e.PrefCode, pref.Code);
+			Assert.Equal(e.PrefCode, pref.CodeAsInt);
 			var area = Assert.Single(pref.Areas);
-			Assert.Equal(e.AreaCode, area.Code);
+			Assert.Equal(e.AreaCode, area.CodeAsInt);
 			Assert.Equal(e.Name, area.Name);
 			Assert.Equal("緊急地震速報（警報）", area.Category.Kind.Name);
 			Assert.Equal(e.KindCode, area.Category.Kind.Code);
@@ -120,12 +120,15 @@ public class EewAreaAndRealtimeIntensityTest
 		Assert.Equal("リアルタイム震度観測点", observation.CodeDefineTypes[3].Value);
 
 		var pref = Assert.Single(observation.Prefs);
-		Assert.Equal(4, pref.Code);
+		// 文字列のコードは先頭のゼロを残し、数値に変換した値では落ちる
+		Assert.Equal("04", pref.Code);
+		Assert.Equal(4, pref.CodeAsInt);
 		var city = Assert.Single(Assert.Single(pref.Areas).Cities);
-		Assert.Equal(420200, city.Code);
+		Assert.Equal("0420200", city.Code);
+		Assert.Equal(420200, city.CodeAsInt);
 		Assert.Equal(
-			[("0420202", "3", (float?)2.6f), ("0420203", "0", -1.2f)],
-			city.IntensityStations.Select(s => (s.Code, s.Int, s.K)));
+			[("0420202", 420202, "3", "2.6", (float?)2.6f), ("0420203", 420203, "0", "-1.2", -1.2f)],
+			city.IntensityStations.Select(s => (s.Code, s.CodeAsInt, s.Int, s.K, s.KAsFloat)));
 
 		var station = JmaXml.Read<TestView>("""
 			<Report>
@@ -142,5 +145,6 @@ public class EewAreaAndRealtimeIntensityTest
 			"""u8).EewBody.Intensity!.Observation!.Prefs[0].Areas[0].Cities[0].IntensityStations[0];
 		Assert.Equal("5-", station.Int);
 		Assert.Null(station.K);
+		Assert.Null(station.KAsFloat);
 	}
 }

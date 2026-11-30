@@ -52,7 +52,13 @@ public sealed partial class IntensityForecast<TView>
 	/// </para>
 	/// </summary>
 	[JmaXml("Appendix?/MaxIntChange!")]
-	public partial int? MaxIntChange { get; }
+	public partial string? MaxIntChange { get; }
+
+	/// <summary>
+	/// <see cref="MaxIntChange"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Appendix?/MaxIntChange!")]
+	public partial int? MaxIntChangeAsInt { get; }
 
 	/// <summary>
 	/// 最大予測長周期地震動階級変化 0~2<br/>
@@ -66,7 +72,13 @@ public sealed partial class IntensityForecast<TView>
 	/// </para>
 	/// </summary>
 	[JmaXml("Appendix?/MaxLgIntChange?")]
-	public partial int? MaxLgIntChange { get; }
+	public partial string? MaxLgIntChange { get; }
+
+	/// <summary>
+	/// <see cref="MaxLgIntChange"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Appendix?/MaxLgIntChange?")]
+	public partial int? MaxLgIntChangeAsInt { get; }
 
 	/// <summary>
 	/// 最大予測値変化の理由 0~4,9<br/>
@@ -81,7 +93,13 @@ public sealed partial class IntensityForecast<TView>
 	/// 9. PLUM 法による予測により変化したため</para>
 	/// </summary>
 	[JmaXml("Appendix?/MaxIntChangeReason!")]
-	public partial int? MaxIntChangeReason { get; }
+	public partial string? MaxIntChangeReason { get; }
+
+	/// <summary>
+	/// <see cref="MaxIntChangeReason"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Appendix?/MaxIntChangeReason!")]
+	public partial int? MaxIntChangeReasonAsInt { get; }
 
 	/// <summary>
 	/// 府県予報区の諸要素

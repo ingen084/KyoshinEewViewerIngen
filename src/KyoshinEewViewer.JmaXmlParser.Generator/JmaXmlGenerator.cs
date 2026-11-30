@@ -205,7 +205,7 @@ public sealed class JmaXmlGenerator : IIncrementalGenerator
 			return null;
 
 		var symbol = context.SemanticModel.GetSymbolInfo(nameNode, cancellationToken).Symbol;
-		if (symbol is not (IPropertySymbol or IMethodSymbol))
+		if (symbol is not IPropertySymbol)
 			return null;
 		var containing = symbol.ContainingType;
 		if (containing is not { IsGenericType: true } || containing.TypeArguments.Length != 1)

@@ -97,7 +97,7 @@ public class JmaXmlGeneratorTest
 			("[JmaXml(\"Time!\", Nil = true)] public partial string Target { get; }", "Nil を指定できるのは"),
 			("[JmaXml(\"@time?\", Nil = true)] public partial System.DateTimeOffset? Target { get; }", "Nil を指定できるのは"),
 			("[JmaXml(\"Child?\", Nil = true)] public partial Child<TView>? Target { get; }", "Nil を指定できるのは"),
-			("[JmaXml(\"Count?\")] public partial bool Target(out string value);", "TryGetXxx の形のメソッドで読めるのは"),
+			("[JmaXml(\".\")] public partial bool Target(out float value);", "partial プロパティです"),
 		];
 		foreach (var (member, message) in invalid)
 		{
@@ -117,7 +117,7 @@ public class JmaXmlGeneratorTest
 			"[JmaXml(\"Child?\")] public partial Child<TView>? Target { get; }",
 			"[JmaXml(\"Child*\")] public partial JmaXmlList<Child<TView>> Target { get; }",
 			"[JmaXml(\"Item?/Kind*/Child!\")] public partial JmaXmlList<Child<TView>> Target { get; }",
-			"[JmaXml(\".\")] public partial bool Target(out float value);",
+			"[JmaXml(\"Parent?@code?\")] public partial string? Target { get; } [JmaXml(\"Parent?@code?\")] public partial int? TargetAsInt { get; }",
 		];
 		foreach (var member in valid)
 		{
@@ -228,8 +228,9 @@ public class JmaXmlGeneratorTest
 							magnitude?.Name,
 							magnitude?.Type,
 							magnitude?.RefId,
-							magnitude?.TryGetIntValue(out var i),
-							magnitude?.TryGetFloatValue(out var f),
+							magnitude?.RefIdAsInt,
+							magnitude?.ValueAsInt,
+							magnitude?.ValueAsFloat,
 						];
 					}
 				}
@@ -240,5 +241,38 @@ public class JmaXmlGeneratorTest
 		Assert.Contains(output.SyntaxTrees, t => t.FilePath.EndsWith("JmaXmlView.KyoshinEewViewer.Sample.SampleView.g.cs"));
 		var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
 		Assert.True(errors.Length == 0, string.Join("\n", errors.Select(e => e.ToString())));
+	}
+
+	[Fact(DisplayName = "数値側のメンバーだけを参照した読み取りの単位は、同じ値から文字列を作らない")]
+	public void NumericMemberDoesNotCreateString()
+	{
+		var (output, diagnostics) = Run("NumericOnly", """
+			using KyoshinEewViewer.JmaXmlParser;
+			namespace Sample;
+
+			[JmaXmlView]
+			internal partial struct NumberView;
+
+			[JmaXmlView]
+			internal partial struct TextView;
+
+			internal static class Use
+			{
+				public static int Number(JmaXmlDocument<NumberView> report) => report.EarthquakeBody.Intensity!.Observation.Prefs[0].CodeAsInt;
+				public static string Text(JmaXmlDocument<TextView> report) => report.EarthquakeBody.Intensity!.Observation.Prefs[0].Code;
+			}
+			""", ParserReference);
+
+		Assert.True(diagnostics.IsEmpty, Format(diagnostics));
+		var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
+		Assert.True(errors.Length == 0, string.Join("\n", errors.Select(e => e.ToString())));
+
+		string Generated(string view) => output.SyntaxTrees.Single(t => t.FilePath.EndsWith("JmaXmlView.Sample." + view + ".g.cs")).ToString();
+		var number = Generated("NumberView");
+		Assert.Contains("TryToInt32", number);
+		Assert.DoesNotContain("ToUtf16", number);
+		var text = Generated("TextView");
+		Assert.Contains("ToUtf16", text);
+		Assert.DoesNotContain("TryToInt32", text);
 	}
 }

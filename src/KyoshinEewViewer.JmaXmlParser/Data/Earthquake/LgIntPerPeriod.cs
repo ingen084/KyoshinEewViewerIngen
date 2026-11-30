@@ -7,7 +7,13 @@ public sealed partial class LgIntPerPeriod<TView>
 	/// 周期帯
 	/// </summary>
 	[JmaXml("@PeriodicBand!")]
-	public partial int PeriodicBand { get; }
+	public partial string PeriodicBand { get; }
+
+	/// <summary>
+	/// <see cref="PeriodicBand"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("@PeriodicBand!")]
+	public partial int PeriodicBandAsInt { get; }
 
 	/// <summary>
 	/// 周期帯(単位)

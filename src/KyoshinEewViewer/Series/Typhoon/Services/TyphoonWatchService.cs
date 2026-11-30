@@ -142,12 +142,10 @@ public partial class TyphoonWatchService : ObservableObject
 			{
 				var direction = CoordinateConverter.GetDirection(axis.Direction.Value) ?? Direction.None;
 				// サイズが取得できないときはデータがないという扱いにする
-				var re = axis.Radiuses.Where(r => r.Unit == "km");
-				if (!re.Any() || string.IsNullOrEmpty(re.First().Value))
+				var radius = axis.Radiuses.FirstOrDefault(r => r.Unit == "km");
+				if (radius == null || radius.Value.Length == 0)
 					return null;
-				if (!int.TryParse(re.First().Value, out var radius))
-					throw new Exception("予報円のサイズが取得できませんでした");
-				return (direction, radius);
+				return (direction, radius.ValueAsInt ?? throw new Exception("予報円のサイズが取得できませんでした"));
 			}
 
 			TyphoonRenderCircle? ParseCircleElement(Location center, JmaXmlList<Axis<TyphoonTelegramView>> circleAxes)
@@ -207,10 +205,10 @@ public partial class TyphoonWatchService : ObservableObject
 					info.DateTime.DateTime,
 					info.DateTimeType,
 					centerPart.Location ?? "-",
-					centerPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
-					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
+					centerPart.Pressure.ValueAsInt ?? -1,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").ValueAsInt,
 					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
-					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").ValueAsInt,
 					center,
 					strongCircle,
 					stormCircle
@@ -241,10 +239,10 @@ public partial class TyphoonWatchService : ObservableObject
 					info.DateTime.DateTime,
 					info.DateTimeType,
 					centerPart.Location ?? "―",
-					centerPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
-					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
+					centerPart.Pressure.ValueAsInt ?? -1,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").ValueAsInt,
 					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
-					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").ValueAsInt,
 					center,
 					forecastCircle,
 					forecastStormCircle

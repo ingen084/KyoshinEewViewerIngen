@@ -35,10 +35,15 @@ public sealed class JmaXmlRootAttribute(string elementName) : Attribute
 /// <item><c>.</c> 自身のテキスト</item>
 /// <item><c>.name</c> 自身の要素名</item>
 /// </list>
-/// 値の型は string / int / float / DateTimeOffset と、その null 許容型。<c>bool TryGetXxx(out T value)</c> の形の partial メソッドにも付けられる
+/// 値の型は string / int / float / DateTimeOffset と、その null 許容型
+/// <para>
+/// 数値として読める値は、既定の名前のメンバーを string にし、同じ経路で <c>XxxAsInt</c> / <c>XxxAsFloat</c> を併記する。
+/// 変換は走査中に UTF-8 のまま行うため、数値側だけを参照する読み取りの単位では文字列が作られない。
+/// 変換できない値は、null 許容型なら null、そうでなければ参照した時点で <see cref="JmaXmlParseException"/> になる (<see cref="Nil"/> を指定したメンバーは常に例外)
+/// </para>
 /// </remarks>
 /// <param name="path">経路</param>
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Method)]
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class JmaXmlAttribute(string path) : Attribute
 {
 	public string Path => path;

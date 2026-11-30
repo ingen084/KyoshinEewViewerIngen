@@ -158,7 +158,7 @@ public class JmaXmlReadingTest
 		Assert.Equal(["1", "2"], area.Coordinates.Select(c => c.Value));
 	}
 
-	[Fact(DisplayName = "xsi:nil が true の日時は null になり、値がなければ欠落として例外になる")]
+	[Fact(DisplayName = "xsi:nil が true の日時は null になり、値が空の場合や要素がない場合は例外になる")]
 	public void NilDateTime()
 	{
 		static JmaXmlDocument<TestView> Head(string content) => Read($"<Report><Head>{content}</Head></Report>");
@@ -212,8 +212,7 @@ public class JmaXmlReadingTest
 		Assert.Equal("", namePart.Name);
 		Assert.Equal("", namePart.NameKana);
 		Assert.Equal("", namePart.Remark);
-		Assert.True(infos[0].MeteorologicalInfoKindProperties[1].CenterPart!.Pressure.TryGetIntValue(out var pressure));
-		Assert.Equal(980, pressure);
+		Assert.Equal(980, infos[0].MeteorologicalInfoKindProperties[1].CenterPart!.Pressure.ValueAsInt);
 		Assert.Equal(["予報円", "暴風警戒域"], infos[0].TyphoonCircles.Select(c => c.Type));
 		var axis = Assert.Single(infos[0].TyphoonCircles[0].Axes);
 		Assert.Equal("北", axis.Direction.Value);

@@ -84,6 +84,12 @@ public sealed partial class HeadData<TView>
 	public partial string Serial { get; }
 
 	/// <summary>
+	/// <see cref="Serial"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Serial!")]
+	public partial int SerialAsInt { get; }
+
+	/// <summary>
 	/// 同一スキーマにて表現可能な情報において、その情報別の運用を示すための種別情報
 	/// <para>同一スキーマの情報であっても、スキーマ上の定義として任意の出現回数にて定義されている要素、属性については運用が異なる(例:気象警報と気象予報)<br/>
 	/// このような狭義に限定された情報種別におけるスキーマの運用を示す</para>
