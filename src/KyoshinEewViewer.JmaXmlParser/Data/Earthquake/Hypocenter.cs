@@ -1,23 +1,29 @@
-using U8Xml;
-
 namespace KyoshinEewViewer.JmaXmlParser.Data.Earthquake;
 
 /// <summary>
 /// 震源情報
 /// </summary>
-public struct Hypocenter(XmlNode node)
+[JmaXmlType]
+public sealed partial class Hypocenter<TView>
 {
-	private XmlNode Node { get; set; } = node;
-
-	private HypocenterArea? _area = null;
 	/// <summary>
 	/// 震源位置
 	/// </summary>
-	public HypocenterArea Area => _area ??= (Node.TryFindChild(Literals.Area(), out var n) ? new(n) : throw new JmaXmlParseException("Area ノードが存在しません"));
+	[JmaXml("Area!")]
+	public partial HypocenterArea<TView> Area { get; }
 
-	private HypocenterAccuracy? _accuracy = null;
 	/// <summary>
-	/// 精度情報
+	/// 精度情報<br/>
+	/// 緊急地震速報以外は null
 	/// </summary>
-	public HypocenterAccuracy Accuracy => _accuracy ??= (Node.TryFindChild(Literals.Accuracy(), out var n) ? new(n) : throw new JmaXmlParseException("Accuracy ノードが存在しません"));
+	[JmaXml("Accuracy?")]
+	public partial HypocenterAccuracy<TView>? Accuracy { get; }
+
+	/// <summary>
+	/// 震源決定機関<br/>
+	/// 国外で発生した地震について、気象庁以外の機関で決定された震源要素を採用して情報発表した場合<br/>
+	/// 例: ＰＴＷＣ、ＮＴＷＣ、ＵＳＧＳ、ＳＣＳＴＡＣ、ＣＡＴＡＣ
+	/// </summary>
+	[JmaXml("Source?")]
+	public partial string? Source { get; }
 }

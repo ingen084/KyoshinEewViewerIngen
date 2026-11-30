@@ -307,7 +307,7 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 	private void ProcessJmaXmlEew(string xml, DateTime time)
 	{
 		using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
-		using var report = new JmaXmlDocument(stream);
+		var report = JmaXml.Read<ReplayEewView>(stream);
 
 		// サポート外であれば見なかったことにする
 		if (report.Control.Title == "緊急地震速報配信テスト")
@@ -339,7 +339,7 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 					IsIntensityOver = report.EarthquakeBody.Intensity?.Forecast?.ForecastIntTo == "over",
 					Hypocenter = new EewHypocenter
 					{
-						OccurrenceTime = earthquake2.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime?.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
+						OccurrenceTime = earthquake2.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
 						Place = earthquake2.Hypocenter.Area.Name,
 						Location = CoordinateConverter.GetLocation(earthquake2.Hypocenter.Area.Coordinate.Value),
 						Magnitude = earthquake2.Magnitude.TryGetFloatValue(out var m2) ? (float.IsNaN(m2) ? null : m2) : null,
@@ -388,22 +388,22 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 			// TODO LPGM
 			Hypocenter = new EewHypocenter
 			{
-				OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime?.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
+				OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EarthquakeBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
 				Place = earthquake.Hypocenter.Area.Name,
 				Location = CoordinateConverter.GetLocation(earthquake.Hypocenter.Area.Coordinate.Value),
 				Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? (float.IsNaN(m) ? null : m) : null,
 				Depth = CoordinateConverter.GetDepth(earthquake.Hypocenter.Area.Coordinate.Value) ?? -1,
 				IsTemporary = earthquake.Condition == "仮定震源要素",
-				Accuracy = new EewHypocenterAccuracy
+				Accuracy = earthquake.Hypocenter.Accuracy is { } accuracy ? new EewHypocenterAccuracy
 				{
-					IsLocked = earthquake.Hypocenter.Accuracy.EpicenterRank2 == 9,
-					LocationAccuracy = earthquake.Hypocenter.Accuracy.EpicenterRank,
-					DepthAccuracy = earthquake.Hypocenter.Accuracy.DepthRank,
-					MagnitudeAccuracy = earthquake.Hypocenter.Accuracy.MagnitudeCalculationRank,
-				},
+					IsLocked = accuracy.EpicenterRank2 == 9,
+					LocationAccuracy = accuracy.EpicenterRank,
+					DepthAccuracy = accuracy.DepthRank,
+					MagnitudeAccuracy = accuracy.MagnitudeCalculationRank,
+				} : null,
 			},
 			IntensityForecastMap = report.EarthquakeBody.Intensity?.Forecast?.Prefs
-				.SelectMany(p => p.Areas.Select(a => (a.Code, a.ForecastIntTo == "over" ? a.ForecastIntFrom.ToJmaIntensity() : a.ForecastIntTo.ToJmaIntensity())))
+				.SelectMany(p => p.Areas.Select(a => (a.Code, (a.ForecastIntTo == "over" ? a.ForecastIntFrom : a.ForecastIntTo)?.ToJmaIntensity() ?? JmaIntensity.Unknown)))
 				.Where(a => a.Item2 != JmaIntensity.Unknown)
 				.ToDictionary(k => k.Code, v => v.Item2),
 			WarningAreas = (warningAreas?.Any() ?? false) ? new EewWarningAreas

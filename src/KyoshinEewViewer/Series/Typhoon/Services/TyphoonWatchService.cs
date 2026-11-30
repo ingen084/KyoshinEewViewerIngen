@@ -128,7 +128,7 @@ public partial class TyphoonWatchService : ObservableObject
 	{
 		using (body)
 		{
-			using var document = new JmaXmlDocument(body);
+			var document = JmaXml.Read<TyphoonTelegramView>(body);
 
 			// 今のところこれのみ対応
 			if (document.Control.Title != "台風解析・予報情報（５日予報）（Ｈ３０）")
@@ -138,7 +138,7 @@ public partial class TyphoonWatchService : ObservableObject
 			(string, bool, TyphoonPlace?) currentPlace = ("", false, null);
 			TyphoonPlace? estimatePlace = null;
 
-			(Direction d, int l)? ParseAxis(Axis axis)
+			(Direction d, int l)? ParseAxis(Axis<TyphoonTelegramView> axis)
 			{
 				var direction = CoordinateConverter.GetDirection(axis.Direction.Value) ?? Direction.None;
 				// サイズが取得できないときはデータがないという扱いにする
@@ -150,7 +150,7 @@ public partial class TyphoonWatchService : ObservableObject
 				return (direction, radius);
 			}
 
-			TyphoonRenderCircle? ParseCircleElement(Location center, TyphoonCircle circle)
+			TyphoonRenderCircle? ParseCircleElement(Location center, TyphoonCircle<TyphoonTelegramView> circle)
 			{
 				// 取得できる方向要素を取得
 				var axes = circle.Axes.Select(ParseAxis).Where(x => x is not null).Select(x => x!.Value).ToArray();
@@ -171,46 +171,46 @@ public partial class TyphoonWatchService : ObservableObject
 				return new TyphoonRenderCircle(center, range, rawCenter);
 			}
 
-			(string, bool, TyphoonPlace) ProcessNowTyphoonCircle(MeteorologicalInfo info)
+			(string, bool, TyphoonPlace) ProcessNowTyphoonCircle(MeteorologicalInfo<TyphoonTelegramView> info)
 			{
-				var namePart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "呼称");
-				var number = string.IsNullOrWhiteSpace(namePart.TyphoonNamePart.Number) ? null : namePart.TyphoonNamePart.Number[2..];
+				var namePart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "呼称").TyphoonNamePart ?? throw new Exception("呼称が取得できません");
+				var number = string.IsNullOrWhiteSpace(namePart.Number) ? null : namePart.Number[2..];
 
 				return (
 					number != null ? $"台風{number}号" : "熱帯低気圧" + (telegramId.StartsWith("VPTW6") ? new string((char)('a' + (telegramId.Last() - '0')), 1) : ""),
-					namePart.TyphoonNamePart.Remark?.Contains("消滅") ?? false,
+					namePart.Remark.Contains("消滅"),
 					ProcessEstimateTyphoonCircle(info)
 				);
 			}
 
-			TyphoonPlace ProcessEstimateTyphoonCircle(MeteorologicalInfo info)
+			TyphoonPlace ProcessEstimateTyphoonCircle(MeteorologicalInfo<TyphoonTelegramView> info)
 			{
 				TyphoonRenderCircle? strongCircle = null, stormCircle = null;
 
-				var classPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "階級");
+				var classPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "階級").ClassPart ?? throw new Exception("階級が取得できません");
 
-				var centerPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "中心");
-				var center = CoordinateConverter.GetLocation(centerPart.CenterPart.Coordinates.First(c => c.Type == "中心位置（度）").Value) ?? throw new Exception("現在の中心座標が取得できません");
+				var centerPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "中心").CenterPart ?? throw new Exception("中心が取得できません");
+				var center = CoordinateConverter.GetLocation(centerPart.Coordinates.First(c => c.Type == "中心位置（度）").Value) ?? throw new Exception("現在の中心座標が取得できません");
 
 				// 消滅時などの場合は存在しない
-				MeteorologicalInfoKindProperty? windPart = null;
-				if (info.MeteorologicalInfoKindProperties.Any(p => p.Type == "風"))
+				var windProperty = info.MeteorologicalInfoKindProperties.FirstOrDefault(p => p.Type == "風");
+				if (windProperty != null)
 				{
-					windPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "風");
-					strongCircle = ParseCircleElement(center, windPart.Value.WarningAreaParts.First(a => a.Type == "強風域").Circle);
-					stormCircle = ParseCircleElement(center, windPart.Value.WarningAreaParts.First(a => a.Type == "暴風域").Circle);
+					strongCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "強風域").Circle);
+					stormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風域").Circle);
 				}
+				var windPart = windProperty?.WindPart;
 
 				return new(
-					string.IsNullOrEmpty(classPart.ClassPart.AreaClass) ? "―" : classPart.ClassPart.AreaClass,
-					string.IsNullOrEmpty(classPart.ClassPart.IntensityClass) ? "―" : classPart.ClassPart.IntensityClass,
+					string.IsNullOrEmpty(classPart.AreaClass) ? "―" : classPart.AreaClass,
+					string.IsNullOrEmpty(classPart.IntensityClass) ? "―" : classPart.IntensityClass,
 					info.DateTime.DateTime,
 					info.DateTimeType,
-					centerPart.CenterPart.Location ?? "-",
-					centerPart.CenterPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
+					centerPart.Location ?? "-",
+					centerPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
 					center,
 					strongCircle,
 					stormCircle
@@ -218,35 +218,33 @@ public partial class TyphoonWatchService : ObservableObject
 			}
 
 			// 引数として MeteorologicalInfo をとる
-			TyphoonPlace ProcessForecastTyphoonCircle(MeteorologicalInfo info)
+			TyphoonPlace ProcessForecastTyphoonCircle(MeteorologicalInfo<TyphoonTelegramView> info)
 			{
 				TyphoonRenderCircle? forecastCircle = null, forecastStormCircle = null;
 
-				var classPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "階級");
+				var classPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "階級").ClassPart ?? throw new Exception("階級が取得できません");
 
-				var centerPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "中心");
+				var centerPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "中心").CenterPart ?? throw new Exception("中心が取得できません");
 				var area = info.TyphoonCircles.First(c => c.Type == "予報円");
 				var center = CoordinateConverter.GetLocation(area.BasePoints.First(p => p.Type == "中心位置（度）").Value) ?? throw new Exception("中心座標が取得できませんでした");
 				forecastCircle = ParseCircleElement(center, area);
 
 				// 消滅時などの場合は存在しない
-				MeteorologicalInfoKindProperty? windPart = null;
-				if (info.MeteorologicalInfoKindProperties.Any(p => p.Type == "風"))
-				{
-					windPart = info.MeteorologicalInfoKindProperties.First(p => p.Type == "風");
-					forecastStormCircle = ParseCircleElement(center, windPart.Value.WarningAreaParts.First(a => a.Type == "暴風警戒域").Circle);
-				}
+				var windProperty = info.MeteorologicalInfoKindProperties.FirstOrDefault(p => p.Type == "風");
+				if (windProperty != null)
+					forecastStormCircle = ParseCircleElement(center, windProperty.WarningAreaParts.First(a => a.Type == "暴風警戒域").Circle);
+				var windPart = windProperty?.WindPart;
 
 				return new(
-					string.IsNullOrEmpty(classPart.ClassPart.AreaClass) ? "―" : classPart.ClassPart.AreaClass,
-					string.IsNullOrEmpty(classPart.ClassPart.IntensityClass) ? "―" : classPart.ClassPart.IntensityClass,
+					string.IsNullOrEmpty(classPart.AreaClass) ? "―" : classPart.AreaClass,
+					string.IsNullOrEmpty(classPart.IntensityClass) ? "―" : classPart.IntensityClass,
 					info.DateTime.DateTime,
 					info.DateTimeType,
-					centerPart.CenterPart.Location ?? "―",
-					centerPart.CenterPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
-					windPart?.WindPart.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
+					centerPart.Location ?? "―",
+					centerPart.Pressure.TryGetIntValue(out var centralPressure) ? centralPressure : -1,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").TryGetIntValue(out var c) ?? false ? c : null,
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大風速").Condition == "中心付近",
+					windPart?.WindSpeeds.First(s => s.Unit == "m/s" && s.Type == "最大瞬間風速").TryGetIntValue(out var m) ?? false ? m : null,
 					center,
 					forecastCircle,
 					forecastStormCircle
@@ -262,7 +260,7 @@ public partial class TyphoonWatchService : ObservableObject
 					continue;
 				}
 				// 推定
-				if (info.DateTimeType?.StartsWith("推定") ?? false)
+				if (info.DateTimeType.StartsWith("推定"))
 				{
 					estimatePlace = ProcessEstimateTyphoonCircle(info);
 					continue;
