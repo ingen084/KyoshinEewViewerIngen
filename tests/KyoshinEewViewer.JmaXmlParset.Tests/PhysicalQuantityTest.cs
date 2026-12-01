@@ -22,8 +22,9 @@ public partial class PhysicalQuantityTest
 		Assert.Null(node.Condition);
 		Assert.Equal("1007ヘクトパスカル", node.Description);
 		Assert.Null(node.RefId);
-		Assert.True(node.TryGetIntValue(out var v));
-		Assert.Equal(1007, v);
+		Assert.Null(node.RefIdAsInt);
+		Assert.Equal("1007", node.Value);
+		Assert.Equal(1007, node.ValueAsInt);
 	}
 
 	private static ReadOnlySpan<byte> Pressure2() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Earthquake><jmx_eb:Magnitude type=\"気圧\" unit=\"hPa\" condition=\"不明\" description=\"気圧不明\" /></Earthquake></Body></Report>"u8;
@@ -38,7 +39,7 @@ public partial class PhysicalQuantityTest
 		Assert.Equal("不明", node.Condition);
 		Assert.Equal("気圧不明", node.Description);
 		Assert.Null(node.RefId);
-		Assert.False(node.TryGetIntValue(out var v));
+		Assert.Null(node.ValueAsInt);
 		Assert.Empty(node.Value);
 	}
 
@@ -53,9 +54,9 @@ public partial class PhysicalQuantityTest
 		Assert.Equal("度", node.Unit);
 		Assert.Null(node.Condition);
 		Assert.Null(node.Description);
-		Assert.Equal(1, node.RefId);
-		Assert.True(node.TryGetIntValue(out var v));
-		Assert.Equal(-5, v);
+		Assert.Equal("1", node.RefId);
+		Assert.Equal(1, node.RefIdAsInt);
+		Assert.Equal(-5, node.ValueAsInt);
 	}
 
 	private static ReadOnlySpan<byte> WindDirection() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Earthquake><jmx_eb:Magnitude type=\"風向\" unit=\"１６方位漢字\">北東</jmx_eb:Magnitude></Earthquake></Body></Report>"u8;
@@ -70,7 +71,8 @@ public partial class PhysicalQuantityTest
 		Assert.Null(node.Condition);
 		Assert.Null(node.Description);
 		Assert.Null(node.RefId);
-		Assert.False(node.TryGetIntValue(out var v));
+		Assert.Null(node.ValueAsInt);
+		Assert.Null(node.ValueAsFloat);
 		Assert.Equal("北東", node.Value);
 	}
 
@@ -86,8 +88,8 @@ public partial class PhysicalQuantityTest
 		Assert.Null(node.Condition);
 		Assert.Equal("M6.6", node.Description);
 		Assert.Null(node.RefId);
-		Assert.True(node.TryGetFloatValue(out var v));
-		Assert.Equal(6.6f, v);
+		Assert.Equal(6.6f, node.ValueAsFloat);
+		Assert.Null(node.ValueAsInt);
 	}
 
 	private static ReadOnlySpan<byte> Magnitude2() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Earthquake><jmx_eb:Magnitude type=\"Mj\" description=\"M 不明\">NaN</jmx_eb:Magnitude></Earthquake></Body></Report>"u8;
@@ -102,7 +104,6 @@ public partial class PhysicalQuantityTest
 		Assert.Null(node.Condition);
 		Assert.Equal("M 不明", node.Description);
 		Assert.Null(node.RefId);
-		Assert.True(node.TryGetFloatValue(out var v));
-		Assert.True(float.IsNaN(v));
+		Assert.True(node.ValueAsFloat is float.NaN);
 	}
 }

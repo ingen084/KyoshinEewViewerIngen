@@ -16,6 +16,12 @@ public sealed partial class IntensityStation<TView>
 	public partial string Code { get; }
 
 	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
+
+	/// <summary>
 	/// 最大震度<br/>
 	/// 基準となる震度以上（当面は震度５弱以上とする）と考えられるが震度の値を入手していない市町村のみしか存在しない場合 震度５弱以上未入電 になる
 	/// <para>「リアルタイム震度電文」では、リアルタイム震度（工学的基盤面の値）の震度階級になる</para>
@@ -28,7 +34,13 @@ public sealed partial class IntensityStation<TView>
 	/// 「リアルタイム震度電文」以外は null
 	/// </summary>
 	[JmaXml("K?")]
-	public partial float? K { get; }
+	public partial string? K { get; }
+
+	/// <summary>
+	/// <see cref="K"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("K?")]
+	public partial float? KAsFloat { get; }
 
 	/// <summary>
 	/// 情報の更新（地域）<br/>

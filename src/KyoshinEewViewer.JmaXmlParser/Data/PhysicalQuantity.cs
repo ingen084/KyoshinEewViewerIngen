@@ -34,7 +34,13 @@ public sealed partial class PhysicalQuantity<TView>
 	/// 存在しない場合 <c>null</c>
 	/// </summary>
 	[JmaXml("@refID?")]
-	public partial int? RefId { get; }
+	public partial string? RefId { get; }
+
+	/// <summary>
+	/// <see cref="RefId"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("@refID?")]
+	public partial int? RefIdAsInt { get; }
 
 	/// <summary>
 	/// 値の状態など<br/>
@@ -58,9 +64,17 @@ public sealed partial class PhysicalQuantity<TView>
 	[JmaXml(".")]
 	public partial string Value { get; }
 
+	/// <summary>
+	/// <see cref="Value"/> を整数に変換した値<br/>
+	/// 整数でない場合 <c>null</c>
+	/// </summary>
 	[JmaXml(".")]
-	public partial bool TryGetIntValue(out int value);
+	public partial int? ValueAsInt { get; }
 
+	/// <summary>
+	/// <see cref="Value"/> を数値に変換した値<br/>
+	/// 数値でない場合 <c>null</c>。値が <c>NaN</c> の場合は <see cref="float.NaN"/>
+	/// </summary>
 	[JmaXml(".")]
-	public partial bool TryGetFloatValue(out float value);
+	public partial float? ValueAsFloat { get; }
 }

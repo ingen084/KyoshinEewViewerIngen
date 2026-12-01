@@ -102,7 +102,7 @@ internal sealed class JmaXmlReaderEmitter(ViewModel view, TypeSet types, HashSet
 		if (p.Conv == "str" || p.Kind == "selfname")
 			return field + " = " + JmaXmlNames.Support + ".ToUtf16(" + span + ");";
 		var method = p.Conv switch { "int" => "TryToInt32", "float" => "TryToFloat32", _ => "TryToDateTimeOffset" };
-		return target + "." + p.HasField + " = " + JmaXmlNames.Support + "." + method + "(" + span + ", out " + field + ");";
+		return target + "." + p.StateField + " = " + JmaXmlNames.Support + "." + method + "(" + span + ", out " + field + ") ? (byte)1 : (byte)2;";
 	}
 
 	private void AttributeLoop(List<string> lines, List<PropModel> attrs, string target, string ind, string? nil)
@@ -121,9 +121,11 @@ internal sealed class JmaXmlReaderEmitter(ViewModel view, TypeSet types, HashSet
 			lines.Add(ind + "\tif (" + Utf8Equals(an, "xsi:nil") + " || " + Utf8Equals(an, "nil") + ") " + nil + " = " + Utf8Equals(av, "true") + ";");
 			keyword = "else if";
 		}
-		foreach (var p in attrs)
+		// 同じ属性を読むメンバーが複数ある場合は、1 つの分岐ですべてに入れる
+		foreach (var group in attrs.GroupBy(p => p.Attr!))
 		{
-			lines.Add(ind + "\t" + keyword + " (" + Utf8Equals(an, p.Attr!) + ") { " + Assign(p, target, "t.AttributeValueStart", av + ".Length") + " }");
+			var assigns = string.Join(" ", group.Select(p => Assign(p, target, "t.AttributeValueStart", av + ".Length")));
+			lines.Add(ind + "\t" + keyword + " (" + Utf8Equals(an, group.Key) + ") { " + assigns + " }");
 			keyword = "else if";
 		}
 		lines.Add(ind + "}");
@@ -280,10 +282,11 @@ internal sealed class JmaXmlReaderEmitter(ViewModel view, TypeSet types, HashSet
 				if (p.Conv == "ndt")
 				{
 					var field = target + "." + p.Field;
-					var has = target + "." + p.HasField;
+					var state = target + "." + p.StateField;
 					var value = Uid("v");
-					lines.Add(ind + "\tif (" + nil + ") { " + field + " = null; " + has + " = true; }");
-					lines.Add(ind + "\telse if (" + JmaXmlNames.Support + ".TryToDateTimeOffset(t.Slice(" + ts + ", " + tl + "), out var " + value + ")) { " + field + " = " + value + "; " + has + " = true; }");
+					lines.Add(ind + "\tif (" + nil + ") { " + field + " = null; " + state + " = 1; }");
+					lines.Add(ind + "\telse if (" + JmaXmlNames.Support + ".TryToDateTimeOffset(t.Slice(" + ts + ", " + tl + "), out var " + value + ")) { " + field + " = " + value + "; " + state + " = 1; }");
+					lines.Add(ind + "\telse " + state + " = 2;");
 				}
 				else
 					lines.Add(ind + "\t" + Assign(p, target, ts, tl));

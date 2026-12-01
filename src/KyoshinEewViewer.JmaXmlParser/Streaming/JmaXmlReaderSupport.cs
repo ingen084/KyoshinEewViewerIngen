@@ -18,6 +18,9 @@ public static class JmaXmlReaderSupport
 	public static JmaXmlParseException Missing(string name)
 		=> new($"{name}が存在しません");
 
+	public static JmaXmlParseException NotConvertible(string name, string kind)
+		=> new($"{name}の値を{kind}に変換できません");
+
 	public static string ToUtf16(ReadOnlySpan<byte> value)
 		=> Encoding.UTF8.GetString(value);
 

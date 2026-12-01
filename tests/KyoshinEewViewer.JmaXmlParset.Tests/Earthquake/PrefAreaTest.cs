@@ -12,7 +12,8 @@ public partial class PrefAreaTest
 	{
 		var node = JmaXml.Read<TestView>(PrefBody()).EarthquakeBody.Intensity!.Observation!.Prefs[0];
 		Assert.Equal("name", node.Name);
-		Assert.Equal(123, node.Code);
+		Assert.Equal("123", node.Code);
+		Assert.Equal(123, node.CodeAsInt);
 		Assert.Equal("maxint", node.MaxInt);
 		Assert.Equal("maxLgInt", node.MaxLgInt);
 		Assert.Equal("rev", node.Revise);
@@ -26,7 +27,8 @@ public partial class PrefAreaTest
 	{
 		var node = JmaXml.Read<TestView>(AreaBody()).EarthquakeBody.Intensity!.Observation!.Prefs[0].Areas[0];
 		Assert.Equal("name", node.Name);
-		Assert.Equal(123, node.Code);
+		Assert.Equal("123", node.Code);
+		Assert.Equal(123, node.CodeAsInt);
 		Assert.Equal("maxint", node.MaxInt);
 		Assert.Equal("maxLgInt", node.MaxLgInt);
 		Assert.Equal("rev", node.Revise);
@@ -41,7 +43,8 @@ public partial class PrefAreaTest
 	{
 		var node = JmaXml.Read<TestView>(CityBody()).EarthquakeBody.Intensity!.Observation!.Prefs[0].Areas[0].Cities[0];
 		Assert.Equal("name", node.Name);
-		Assert.Equal(123, node.Code);
+		Assert.Equal("123", node.Code);
+		Assert.Equal(123, node.CodeAsInt);
 		Assert.Equal("condition", node.Condition);
 		Assert.Equal("maxint", node.MaxInt);
 		Assert.Equal("rev", node.Revise);

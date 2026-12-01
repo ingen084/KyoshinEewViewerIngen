@@ -16,6 +16,12 @@ public sealed partial class HypocenterArea<TView>
 	public partial string Code { get; }
 
 	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
+
+	/// <summary>
 	/// 震源要素(複数ある場合は1件目のみ)
 	/// </summary>
 	[JmaXml("jmx_eb:Coordinate!")]
@@ -41,6 +47,12 @@ public sealed partial class HypocenterArea<TView>
 	/// </summary>
 	[JmaXml("DetailedCode?")]
 	public partial string? DetailedCode { get; }
+
+	/// <summary>
+	/// <see cref="DetailedCode"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("DetailedCode?")]
+	public partial int? DetailedCodeAsInt { get; }
 
 	/// <summary>
 	/// 震央補助表現<br/>

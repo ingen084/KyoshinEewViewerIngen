@@ -58,7 +58,7 @@ internal sealed class PropModel
 	public string? Elem, Attr, TypeKey;
 	/// <summary>一覧の各要素から読む子要素の名前 (<c>Kind*/Property!</c> の Property)</summary>
 	public string? ItemChild;
-	public bool Required, Nil, IsMethod;
+	public bool Required, Nil, IsNullable;
 	public List<ContainerModel> Containers = [];
 	/// <summary>型の中でのメンバーの番号 (名前順)。読み取り対象かどうかのビットに使う</summary>
 	public int Bit;
@@ -68,7 +68,8 @@ internal sealed class PropModel
 	public int LocationStart, LocationLength, StartLine, StartCharacter, EndLine, EndCharacter;
 
 	public string Field => "__" + Name;
-	public string HasField => "__" + Name + "_has";
+	/// <summary>変換する値の状態。0: 要素や属性がない、1: 変換できた、2: 変換できなかった</summary>
+	public string StateField => "__" + Name + "_state";
 	public string MissingItemField => "__" + Name + "_missing";
 	public string Mask => "0x" + (1UL << Bit).ToString("X") + "UL";
 
@@ -80,7 +81,7 @@ internal sealed class PropModel
 		return sb.ToString();
 	}
 
-	public string Signature => string.Join(",", Name, CsType, Kind, Conv, Elem, Attr, TypeKey, ItemChild, Required, Nil, IsMethod, Error,
+	public string Signature => string.Join(",", Name, CsType, Kind, Conv, Elem, Attr, TypeKey, ItemChild, Required, Nil, IsNullable, Error,
 		string.Join("/", Containers.Select(c => c.Name + (c.Required ? "!" : "?"))), LocationPath, LocationStart, LocationLength);
 
 	public Location GetLocation() => LocationPath.Length == 0
@@ -129,6 +130,7 @@ internal sealed class PropModel
 
 	public void ParsePath(string path, ITypeSymbol valueType, bool isNullable)
 	{
+		IsNullable = isNullable;
 		if (path == ".name")
 		{
 			Kind = "selfname";
@@ -236,7 +238,7 @@ internal sealed class PropModel
 			return;
 		}
 
-		if (Error != null || IsMethod)
+		if (Error != null)
 			return;
 		var mayBeMissing = !Required || Containers.Any(c => !c.Required) || Conv == "ndt";
 		if (mayBeMissing && !isNullable)
@@ -318,31 +320,17 @@ internal sealed class TypeModel : IEquatable<TypeModel>
 				prop.EndCharacter = line.EndLinePosition.Character;
 			}
 
-			ITypeSymbol valueType;
-			var isNullable = false;
-			if (member is IPropertySymbol property)
+			if (member is not IPropertySymbol property)
 			{
-				valueType = property.Type;
-				prop.CsType = property.Type.ToDisplayString(JmaXmlGenerator.TypeFormat);
-				isNullable = property.Type.NullableAnnotation == NullableAnnotation.Annotated
-					|| property.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
-			}
-			else if (member is IMethodSymbol { Parameters.Length: 1, ReturnType.SpecialType: SpecialType.System_Boolean } method && method.Parameters[0].RefKind == RefKind.Out)
-			{
-				valueType = method.Parameters[0].Type;
-				prop.IsMethod = true;
-				prop.CsType = valueType.ToDisplayString(JmaXmlGenerator.TypeFormat);
-			}
-			else
-			{
-				prop.Error = "[JmaXml] を付けられるのは、partial プロパティと bool TryGetXxx(out T value) の形の partial メソッドです";
+				prop.Error = "[JmaXml] を付けられるのは partial プロパティです";
 				props.Add(prop);
 				continue;
 			}
+			prop.CsType = property.Type.ToDisplayString(JmaXmlGenerator.TypeFormat);
+			var isNullable = property.Type.NullableAnnotation == NullableAnnotation.Annotated
+				|| property.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
 
-			prop.ParsePath(path, valueType, isNullable);
-			if (prop.IsMethod && prop.Error == null && (prop.Kind is not ("text" or "attr" or "selftext") || prop.Conv is not ("int" or "float")))
-				prop.Error = "TryGetXxx の形のメソッドで読めるのは int と float の値です";
+			prop.ParsePath(path, property.Type, isNullable);
 			if (prop.Nil && prop.Error == null && prop.Conv != "ndt")
 				prop.Error = "Nil を指定できるのは、子要素のテキストを DateTimeOffset? として読むメンバーだけです";
 			props.Add(prop);

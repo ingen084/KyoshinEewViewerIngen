@@ -16,7 +16,13 @@ public sealed partial class Pref<TView>
 	/// 都道府県コード
 	/// </summary>
 	[JmaXml("Code!")]
-	public partial int Code { get; }
+	public partial string Code { get; }
+
+	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
 
 	/// <summary>
 	/// 最大震度<br/>

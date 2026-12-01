@@ -13,7 +13,13 @@ public sealed partial class Area<TView>
 	/// 地域コード
 	/// </summary>
 	[JmaXml("Code!")]
-	public partial int Code { get; }
+	public partial string Code { get; }
+
+	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
 
 	/// <summary>
 	/// 最大震度<br/>

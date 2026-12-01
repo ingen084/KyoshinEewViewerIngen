@@ -93,7 +93,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
+						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
 						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
 						Depth = depth,
@@ -170,7 +170,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
+						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
 						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
 						Depth = depth,
@@ -205,7 +205,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
+						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
 						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
 						Depth = depth,
@@ -261,7 +261,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 				Location = location
 							?? throw new EarthquakeInformationFragmentProcessException("Location がみつかりません"),
 				LocationError = locationError,
-				Magnitude = earthquake.Magnitude.TryGetFloatValue(out var m) ? m
+				Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
 							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
 				MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
 				Depth = depth,

@@ -13,5 +13,11 @@ public sealed partial class Sva<TView>
 	/// 絶対速度応答スペクトルの最大値
 	/// </summary>
 	[JmaXml(".")]
-	public partial float Value { get; }
+	public partial string Value { get; }
+
+	/// <summary>
+	/// <see cref="Value"/> を数値に変換した値
+	/// </summary>
+	[JmaXml(".")]
+	public partial float ValueAsFloat { get; }
 }

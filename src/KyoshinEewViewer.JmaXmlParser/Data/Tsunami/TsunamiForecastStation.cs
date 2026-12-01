@@ -18,7 +18,13 @@ public sealed partial class TsunamiForecastStation<TView>
 	/// 潮位観測点コード
 	/// </summary>
 	[JmaXml("Code!")]
-	public partial int Code { get; }
+	public partial string Code { get; }
+
+	/// <summary>
+	/// <see cref="Code"/> を数値に変換した値
+	/// </summary>
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
 
 	/// <summary>
 	/// 満潮時刻
