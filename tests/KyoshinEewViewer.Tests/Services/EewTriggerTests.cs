@@ -19,13 +19,13 @@ public class EewTriggerTests
 		Assert.True(new EewTrigger { IncludeTraining = true }.CheckTrigger(real));
 	}
 
-	private static EewEvent CreateEewEvent(EewEventType type, string id, float magnitude, bool isTraining = false)
+	private static EewEvent CreateEewEvent(EewEventType type, string id, float magnitude, bool isTraining = false, bool isReplay = false)
 		=> EewEvent.FromEewModel(null!, type, EewMock.NORMAL with
 		{
 			Id = id,
 			IsTraining = isTraining,
 			Hypocenter = EewMock.NORMAL.Hypocenter! with { Magnitude = magnitude },
-		}, false);
+		}, isReplay);
 
 	[Fact(DisplayName = "重複制御が無効な場合は同じEEWの続報でも条件を満たすたびにトリガーされる")]
 	public void 重複制御が無効な場合は同じEEWの続報でもトリガーされる()
@@ -75,6 +75,17 @@ public class EewTriggerTests
 		Assert.True(trigger.CheckTrigger(CreateEewEvent(EewEventType.New, "20250101000000", 6.0f, isTraining: true)));
 		Assert.True(trigger.CheckTrigger(CreateEewEvent(EewEventType.New, "20250101000000", 6.0f)));
 		Assert.False(trigger.CheckTrigger(CreateEewEvent(EewEventType.UpdateNewSerial, "20250101000000", 6.1f, isTraining: true)));
+		Assert.False(trigger.CheckTrigger(CreateEewEvent(EewEventType.UpdateNewSerial, "20250101000000", 6.1f)));
+	}
+
+	[Fact(DisplayName = "重複制御が有効な場合、受信済みのEEWをリプレイしてもトリガーされ、リプレイの続報ではトリガーされない")]
+	public void リプレイと実際のEEWは別々に数える()
+	{
+		var trigger = new EewTrigger { Magnitude = 6.0f, OncePerEew = true };
+
+		Assert.True(trigger.CheckTrigger(CreateEewEvent(EewEventType.New, "20250101000000", 6.0f)));
+		Assert.True(trigger.CheckTrigger(CreateEewEvent(EewEventType.New, "20250101000000", 6.0f, isReplay: true)));
+		Assert.False(trigger.CheckTrigger(CreateEewEvent(EewEventType.UpdateNewSerial, "20250101000000", 6.1f, isReplay: true)));
 		Assert.False(trigger.CheckTrigger(CreateEewEvent(EewEventType.UpdateNewSerial, "20250101000000", 6.1f)));
 	}
 }

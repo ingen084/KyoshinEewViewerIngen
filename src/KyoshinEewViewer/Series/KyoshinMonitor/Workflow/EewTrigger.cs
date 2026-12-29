@@ -151,7 +151,8 @@ public partial class EewTrigger : WorkflowTrigger
 	/// </summary>
 	private bool TryMarkEewTriggered(EewEvent eewEvent)
 	{
-		var key = Eew.GetKey(eewEvent.EewId, eewEvent.IsTraining);
+		// リプレイは実際に受信した EEW と同じ地震IDで届くため、実際の EEW と混ざらないよう区別する
+		var key = (eewEvent.IsReplay ? "replay-" : "") + Eew.GetKey(eewEvent.EewId, eewEvent.IsTraining);
 		var now = DateTime.UtcNow;
 		lock (_triggeredEewLock)
 		{
