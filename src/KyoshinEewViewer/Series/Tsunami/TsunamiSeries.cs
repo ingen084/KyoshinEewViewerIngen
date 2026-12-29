@@ -133,7 +133,7 @@ public partial class TsunamiSeries : SeriesBase
 					foreach (var lt in t.Skip(Array.IndexOf(t, last)).Where(t => SupportedControlTitle.Contains(t.Title)).ToArray())
 					{
 						await using var stream = await lt.GetBodyAsync();
-						using var report = new JmaXmlDocument(stream);
+						var report = JmaXml.Read<TsunamiInformationView>(stream);
 						(var tsunami, var bound) = ProcessInformation(report);
 						if (tsunami == null || tsunami.CheckExpired(timerService.CurrentTime))
 							return;
@@ -151,7 +151,7 @@ public partial class TsunamiSeries : SeriesBase
 				if (!SupportedControlTitle.Contains(t.Title))
 					return;
 				await using var stream = await t.GetBodyAsync();
-				using var report = new JmaXmlDocument(stream);
+				var report = JmaXml.Read<TsunamiInformationView>(stream);
 				(var tsunami, var bound) = ProcessInformation(report);
 				if (tsunami == null || (Current != null && tsunami.ReportedAt < Current.ReportedAt) || tsunami.CheckExpired(timerService.CurrentTime))
 					return;
@@ -329,7 +329,7 @@ public partial class TsunamiSeries : SeriesBase
 				return;
 
 			await using var stream = await files[0].OpenReadAsync();
-			using var report = new JmaXmlDocument(stream);
+			var report = JmaXml.Read<TsunamiInformationView>(stream);
 			(Current, var focus) = ProcessInformation(report);
 			MapNavigationRequest = new(focus);
 		}
@@ -339,7 +339,7 @@ public partial class TsunamiSeries : SeriesBase
 		}
 	}
 
-	public (TsunamiInfo?, Avalonia.Rect?) ProcessInformation(JmaXmlDocument report)
+	public (TsunamiInfo?, Avalonia.Rect?) ProcessInformation(JmaXmlDocument<TsunamiInformationView> report)
 	{
 		if (!SupportedControlTitle.Contains(report.Control.Title))
 			return (null, null);
@@ -365,19 +365,20 @@ public partial class TsunamiSeries : SeriesBase
 		var tsunamiForecast = report.TsunamiBody.Tsunami?.Forecast ?? throw new Exception("Body/Tsunami/Forecast がみつかりません");
 		foreach (var i in tsunamiForecast.Items)
 		{
-			if (i.Category.Kind.Code
-				is "00" // 津波なし
-				or "50" // 警報解除
-				or "60" // 注意報解除
+			var kindCode = i.Category.Kind.CodeAsInt;
+			if (kindCode
+				is 0 // 津波なし
+				or 50 // 警報解除
+				or 60 // 注意報解除
 			)
 				continue;
 
-			var height = i.MaxHeight?.TsunamiHeight?.Description;
+			var height = i.MaxHeight?.TsunamiHeight.Description;
 			// 津波予報時かつ高さの情報がない場合は海面変動の文言を入れる
-			if (height == null && i.Category.Kind.Code is "71" or "72" or "73")
+			if (height == null && kindCode is 71 or 72 or 73)
 				height = "若干の海面変動";
 			var area = new TsunamiWarningArea(
-				i.Area.Code,
+				i.Area.CodeAsInt,
 				i.Area.Name,
 				Utils.ConvertToShortWidthString(height ?? throw new Exception("TsunamiHeight/Description がみつかりません")),
 				Utils.ConvertToShortWidthString(i.FirstHeight?.ArrivalTime?.ToString("HH:mm 到達見込み") ?? i.FirstHeight?.Condition ?? "") // 予報の場合は要素が存在しないので空文字に
@@ -390,30 +391,30 @@ public partial class TsunamiSeries : SeriesBase
 					tsunami.ReportedAt // 算出できなければ電文の作成時刻を入れる
 			};
 
-			if (i.Category.Kind.Code is "51") // 警報
+			if (kindCode is 51) // 警報
 				warningAreas.Add(area);
-			else if (i.Category.Kind.Code is "52" or "53") // 大津波警報
+			else if (kindCode is 52 or 53) // 大津波警報
 				majorWarningAreas.Add(area);
-			else if (i.Category.Kind.Code is "62") // 注意報
+			else if (kindCode is 62) // 注意報
 				advisoryAreas.Add(area);
-			else if (i.Category.Kind.Code is "71" or "72" or "73") // 予報
+			else if (kindCode is 71 or 72 or 73) // 予報
 				forecastAreas.Add(area);
 
 			var stations = new List<TsunamiObservationStation>();
 			foreach (var s in i.Stations)
 			{
-				var dmdataStation = Stations?.Items?.FirstOrDefault(i => i.Code == s.Code.ToString());
-				stations.Add(new(s.Code, s.Name, dmdataStation?.Kana, dmdataStation?.GetLocation()
+				var dmdataStation = Stations?.Items?.FirstOrDefault(i => i.Code == s.Code);
+				stations.Add(new(s.CodeAsInt, s.Name, dmdataStation?.Kana, dmdataStation?.GetLocation()
 				)
 				{
-					ArrivalTime = s.FirstHeight?.ArrivalTime?.DateTime ?? // 到達時刻はソートに使用するため Condition に応じて暫定値を入れる
-						(s.FirstHeight?.Condition == "ただちに津波来襲と予測" ? tsunami.ReportedAt.AddHours(-1) : (DateTime?)null) ??
-						(s.FirstHeight?.Condition == "津波到達中と推測" ? tsunami.ReportedAt.AddHours(-2) : (DateTime?)null) ??
-						(s.FirstHeight?.Condition == "第１波の到達を確認" ? tsunami.ReportedAt.AddHours(-3) : (DateTime?)null) ??
+					ArrivalTime = s.FirstHeight.ArrivalTime?.DateTime ?? // 到達時刻はソートに使用するため Condition に応じて暫定値を入れる
+						(s.FirstHeight.Condition == "ただちに津波来襲と予測" ? tsunami.ReportedAt.AddHours(-1) : (DateTime?)null) ??
+						(s.FirstHeight.Condition == "津波到達中と推測" ? tsunami.ReportedAt.AddHours(-2) : (DateTime?)null) ??
+						(s.FirstHeight.Condition == "第１波の到達を確認" ? tsunami.ReportedAt.AddHours(-3) : (DateTime?)null) ??
 						tsunami.ReportedAt, // 算出できなければ電文の作成時刻を入れる,
 					HighTideTime = s.HighTideDateTime,
-					FirstHeight = Utils.ConvertToShortWidthString(i.MaxHeight?.TsunamiHeight?.Description ?? ""),
-					FirstHeightDetail = Utils.ConvertToShortWidthString(s.FirstHeight?.ArrivalTime?.ToString("HH:mm 到達見込み") ?? s.FirstHeight?.Condition ?? ""),
+					FirstHeight = Utils.ConvertToShortWidthString(i.MaxHeight?.TsunamiHeight.Description ?? ""),
+					FirstHeightDetail = Utils.ConvertToShortWidthString(s.FirstHeight.ArrivalTime?.ToString("HH:mm 到達見込み") ?? s.FirstHeight.Condition ?? ""),
 				});
 			}
 			if (stations.Count > 0)
@@ -421,7 +422,7 @@ public partial class TsunamiSeries : SeriesBase
 
 			if (tsunamiLayer != null)
 			{
-				foreach (var p in tsunamiLayer.FindPolygon(i.Area.Code))
+				foreach (var p in tsunamiLayer.FindPolygon(i.Area.CodeAsInt))
 				{
 					zoomPoints.Add(p.BoundingBox.TopLeft.CastLocation());
 					zoomPoints.Add(p.BoundingBox.BottomRight.CastLocation());
@@ -433,16 +434,17 @@ public partial class TsunamiSeries : SeriesBase
 		{
 			foreach (var i in tsunamiObservation.Items)
 			{
-				var area = majorWarningAreas.FirstOrDefault(a => a.Code == i.Area.Code) ??
-					warningAreas.FirstOrDefault(a => a.Code == i.Area.Code) ??
-					advisoryAreas.FirstOrDefault(a => a.Code == i.Area.Code) ??
-					forecastAreas.FirstOrDefault(a => a.Code == i.Area.Code) ??
-					noTsunamiAreas.FirstOrDefault(a => a.Code == i.Area.Code);
+				var areaCode = i.Area.CodeAsInt;
+				var area = majorWarningAreas.FirstOrDefault(a => a.Code == areaCode) ??
+					warningAreas.FirstOrDefault(a => a.Code == areaCode) ??
+					advisoryAreas.FirstOrDefault(a => a.Code == areaCode) ??
+					forecastAreas.FirstOrDefault(a => a.Code == areaCode) ??
+					noTsunamiAreas.FirstOrDefault(a => a.Code == areaCode);
 
 				if (area == null)
 				{
 					area = new TsunamiWarningArea(
-						i.Area.Code,
+						areaCode,
 						i.Area.Name,
 						"",
 						""
@@ -456,17 +458,17 @@ public partial class TsunamiSeries : SeriesBase
 				var stations = new List<TsunamiObservationStation>(area.Stations ?? []);
 				foreach (var s in i.Stations)
 				{
-					var station = stations.FirstOrDefault(st => st.Code == s.Code);
+					var station = stations.FirstOrDefault(st => st.Code == s.CodeAsInt);
 					if (station == null)
 					{
-						var dmdataStation = Stations?.Items?.FirstOrDefault(i => i.Code == s.Code.ToString());
-						stations.Add(station = new(s.Code, s.Name, dmdataStation?.Kana, dmdataStation?.GetLocation()) { ArrivalTime = tsunami.ReportedAt });
+						var dmdataStation = Stations?.Items?.FirstOrDefault(i => i.Code == s.Code);
+						stations.Add(station = new(s.CodeAsInt, s.Name, dmdataStation?.Kana, dmdataStation?.GetLocation()) { ArrivalTime = tsunami.ReportedAt });
 					}
-					station.MaxHeight = s.MaxHeight?.TsunamiHeight?.TryGetFloatValue(out var h) ?? false ? h : null;
+					station.MaxHeight = s.MaxHeight?.TsunamiHeight?.ValueAsFloat;
 					station.MaxHeightTime = s.MaxHeight?.DateTime;
 					station.MaxHeightDetail = (s.MaxHeight?.TsunamiHeight == null ? s.MaxHeight?.Condition : null) ?? "";
 					station.IsOutRange = s.MaxHeight?.TsunamiHeight?.Description?.EndsWith("以上") ?? false;
-					station.IsRising = s.MaxHeight?.Condition == "増加中";
+					station.IsRising = s.MaxHeight?.TsunamiHeight?.Condition == "上昇中";
 				}
 
 				if (stations.Count > 0)

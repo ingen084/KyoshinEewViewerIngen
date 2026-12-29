@@ -1,40 +1,39 @@
-using System;
-using U8Xml;
-
 namespace KyoshinEewViewer.JmaXmlParser.Data.Tsunami;
 
-public struct TsunamiStation(XmlNode node)
+/// <summary>
+/// 津波の観測値の潮位観測点
+/// </summary>
+[JmaXmlType]
+public sealed partial class TsunamiStation<TView>
 {
-	private XmlNode Node { get; set; } = node;
-
-	private string? _name = null;
 	/// <summary>
 	/// 観測点名
 	/// </summary>
-	public string Name => _name ??= (Node.TryFindStringNode(Literals.Name(), out var n) ? n : throw new JmaXmlParseException("Name ノードが存在しません"));
+	[JmaXml("Name!")]
+	public partial string Name { get; }
 
-	private int? _code = null;
 	/// <summary>
-	/// 地域コード
+	/// 潮位観測点コード
 	/// </summary>
-	public int Code => _code ??= (Node.TryFindIntNode(Literals.Code(), out var n) ? n : throw new JmaXmlParseException("Code ノードが存在しません"));
+	[JmaXml("Code!")]
+	public partial string Code { get; }
 
-	private DateTimeOffset? _highTideDateTime = null;
 	/// <summary>
-	/// 満潮時刻(Forecast のみ)
+	/// <see cref="Code"/> を数値に変換した値
 	/// </summary>
-	public DateTimeOffset? HighTideDateTime => _highTideDateTime ??= (Node.TryFindDateTimeNode("HighTideDateTime"u8, out var n) ? n : null);
+	[JmaXml("Code!")]
+	public partial int CodeAsInt { get; }
 
-	private FirstHeight? _firstHeight = null;
 	/// <summary>
-	/// Observation: 観測した津波の第１波<br/>
-	/// Forecast: 津波の到達予想時刻
+	/// 観測した津波の第１波
 	/// </summary>
-	public FirstHeight? FirstHeight => _firstHeight ??= (Node.TryFindChild("FirstHeight"u8, out var n) ? new(n) : null);
+	[JmaXml("FirstHeight!")]
+	public partial FirstHeight<TView> FirstHeight { get; }
 
-	private MaxHeight? _maxHeight = null;
 	/// <summary>
-	/// 観測したこれまでの最大波(Observation のみ)
+	/// 観測したこれまでの最大波<br/>
+	/// これまでの最大波を観測していない場合は null
 	/// </summary>
-	public MaxHeight? MaxHeight => _maxHeight ??= (Node.TryFindChild("MaxHeight"u8, out var n) ? new(n) : null);
+	[JmaXml("MaxHeight?")]
+	public partial MaxHeight<TView>? MaxHeight { get; }
 }

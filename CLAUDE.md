@@ -45,7 +45,6 @@ dotnet build KyoshinEewViewer.sln -t:Rebuild
 | Earthquake | JMA XML 地震情報の処理 |
 | Tsunami | 津波警報 |
 | Typhoon | 台風追跡 |
-| Lightning | 落雷検知 |
 | Radar | 気象レーダー |
 | Qzss | 衛星災害危機管理通報(災危通報) |
 
@@ -59,8 +58,9 @@ dotnet build KyoshinEewViewer.sln -t:Rebuild
 - `KyoshinEewViewer.Map`: 地図描画・投影
 - `KyoshinEewViewer.CustomControl`: カスタムUIコントロール
 - `KyoshinEewViewer.JmaXmlParser`: JMA XML パーサー
+- `KyoshinEewViewer.JmaXmlParser.Generator`: JMA XML の読み取りコードのソースジェネレーター。JmaXmlParser と組で使う
 - `KyoshinEewViewer.DCReportParser`: QZSS 災危通報パーサー
-- `KyoshinEewViewer.CsvSourceGenerator`: CSV辞書のコード生成
+- `KyoshinEewViewer.CodeAnalysis`: 本体専用のソースジェネレーター (CSV辞書) とアナライザー
 - `common.props`: 共有 MSBuild プロパティ (.NET 11.0、Nullable など)
 
 ### 技術スタック
@@ -139,6 +139,28 @@ bool プロパティに応じたスタイル切り替えには、コンバータ
 - `TelegramProvideService` は同じカテゴリの購読者を順番に `await` する。ハンドラで長く待つと後続の購読者への配信が遅れるので、待つ必要のない処理は完了を待たずに返す
 - **複数のストリームから同じ UI 状態を更新する場合**は、ストリームごとに `ObserveOn` で購読せず、`Observable.Merge` などで1本にまとめてから `ObserveOn` する。System.Reactive の `ObserveOn` は1回のディスパッチで1件しか処理せず、続きを改めてディスパッチャーへ投入するため、別々の購読の間では発行した順に処理されない (例: 先に発行した「取得中」の通知が、後から発行した「取得完了」の通知より後に処理され、表示が「取得中」のまま残る)。実装例は `EarthquakeSeries`
 - **地図レイヤー描画**: CPU側でビットマップに事前ラスタライズしてキャッシュするのではなく、シェーダー (`SKRuntimeEffect`/SKSL) で毎フレーム、メッシュデータから直接画面出力へ変換する方式を優先する。テクスチャとして GPU にデータを渡す場合は「画像キャッシュ」ではなくデータ格納形式として扱う。ズームに応じた LOD (一次メッシュ粒度の切り替えなど) も選択肢に入れる
+
+### JMA XML の読み取り
+
+気象庁防災情報XMLは `KyoshinEewViewer.JmaXmlParser` の型 (`JmaXmlDocument<TView>` と `Data` 以下の型) で読む。読み取りコードは `JmaXmlGenerator` (`KyoshinEewViewer.JmaXmlParser.Generator`) が生成し、**コード上で参照したメンバーだけ**を1回の走査で読む。
+
+```csharp
+// 読み取りの単位。名前空間直下の partial 構造体として宣言する
+[JmaXmlView]
+internal partial struct EarthquakeStationsView;
+
+var report = JmaXml.Read<EarthquakeStationsView>(stream);
+foreach (var pref in report.EarthquakeBody.Intensity?.Observation.Prefs ?? default) { ... }
+```
+
+- **読み取りの単位は読み取り箇所ごとに宣言する**。同じ単位を複数の箇所で使うと、どこか1か所で参照したメンバーがすべての箇所で読み取られる。名前は UI の View (`TyphoonView` など) と重ならないようにする
+- 参照していないメンバーは読み取られない。リフレクションなどで参照すると、値なしではなく `InvalidOperationException` になる。プロパティを列挙する仕組み (Scriban、JSON シリアライズ、バインディング) にこれらの型を渡さない
+- **別のアセンブリ (テストなど) で読む場合は、そのアセンブリで読み取りの単位を宣言する**。他のアセンブリの単位に対して対象外のメンバーを参照すると KEVIJMA001 のコンパイルエラーになる。`common.props` を取り込んでいないプロジェクトで単位を宣言するには、`KyoshinEewViewer.JmaXmlParser` への参照に加えて、`KyoshinEewViewer.JmaXmlParser.Generator` へのアナライザー参照 (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`) が必要
+- 型引数を型パラメーターのまま受け取るメソッド (`void F<TView>(Pref<TView> pref)`) の中で参照したメンバーは、すべての単位の読み取り対象に加わる。共通処理には、値に変換してから渡す
+- 必須の要素や属性がない場合は、読み取り時ではなくメンバーを参照した時点で `JmaXmlParseException` になる
+- 型にメンバーを追加するときは、`[JmaXml("経路")]` を付けた partial プロパティを宣言する。経路の書式は `JmaXmlAttribute` のドキュメントコメントを参照する。型は JmaXmlParser の中に定義する
+- **数値として読める値 (コード・ランク・物理量など) は、既定の名前を string にし、同じ経路で `XxxAsInt` / `XxxAsFloat` を併記する** (例: `Code` と `CodeAsInt`)。数値は走査中に UTF-8 から直接変換するため、数値として使う箇所で数値側だけを参照すれば文字列は作られない。変換できない値は、null 許容型なら null、そうでなければ参照した時点で `JmaXmlParseException` になる
+- **`KyoshinEewViewer.JmaXmlParser` と `KyoshinEewViewer.JmaXmlParser.Generator` は、この2つだけで他のプロジェクトから使える状態を保つ**。`common.props` を取り込まず、本体のプロジェクトや NuGet パッケージへの参照を追加しない
 
 ### 命名規則
 
@@ -255,7 +277,7 @@ var files = await tlc.StorageProvider.OpenFilePickerAsync(options);
 xUnit を使用。`tests/` ディレクトリに存在するプロジェクトのみテストを実行する。
 
 - `KyoshinEewViewer.Tests`: テンプレートシステム
-- `KyoshinEewViewer.JmaXmlParser.Tests`: XML パース検証
+- `KyoshinEewViewer.JmaXmlParser.Tests`: XML パース検証、JMA XML のジェネレーターの診断と生成コード
 - `KyoshinEewViewer.DCReportParser.Tests`: QZSS 災危通報パース検証
 
 ### テスト方針
@@ -301,6 +323,15 @@ Url = "wss://wsdmdatajp/v2/socket"
 // 悪い例 — 本番URL
 Url = "wss://ws.api.dmdata.jp/v2/socket"
 ```
+
+### テストデータの地名
+
+**テストデータに実在の地名を使わない**。震央地名・都道府県・細分区域・市町村・観測点名・地方名のほか、テストデータのファイル名も対象。「テスト県」「サンプル県」「架空県」「ダミー県」に「北部」「テスト地方」「テスト市」などを組み合わせた架空の地名を使う。
+
+- 地域コード・座標は実在の値のままでよい (本体がコードから位置や名前を引くため)
+- 次の場合は実在の地名を使ってよい。その理由をコメントに書く
+  - 実在の地名の表を引く処理のテスト (例: 地域名をまとめる `EewAreaGroups`)
+  - 実際の電文やサンプルであると明記したデータ
 
 ## 実装の進め方
 
