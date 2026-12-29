@@ -63,7 +63,7 @@
 	</PropertyGroup>
 	
 	<PropertyGroup>
-        <AvaloniaVersion>12.1.2</AvaloniaVersion>
+        <AvaloniaVersion>12.1.6</AvaloniaVersion>
         <DotnetVersion>11.0.0</DotnetVersion>
     </PropertyGroup>
 
