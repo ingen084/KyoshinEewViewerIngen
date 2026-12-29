@@ -109,6 +109,14 @@
                         <ToggleSwitch IsChecked="{Binding Config.Eew.FillForecastIntensity}" OnContent="する" OffContent="しない" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="自動ズームに含める予想震度の下限" IsEnabled="{Binding Config.Eew.FillForecastIntensity}"
+                                           Description="指定した震度以上の予想震度の地域を、緊急地震速報の自動ズームの範囲に含めます。&#xA;「予想震度の地域を含めない」を選ぶと震源と地点予測のみで範囲を決めます。">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ComboBox ItemsSource="{x:Static vm:SettingWindowViewModel.EewAutoZoomForecastIntensityNames}" SelectedValue="{Binding Config.Eew.AutoZoomMinForecastIntensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value}"
+                                  MinWidth="160" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
             <!-- 地点予測を提供する連携機能が有効な場合のみ表示する -->
