@@ -78,6 +78,9 @@
 		<!-- ColorPicker は Avalonia 本体と同時にリリースされ、本体の内部 API を使う。
 		     FluentAvalonia からの間接参照だけでは FluentAvalonia が求める最小バージョンに解決されるため、本体と同じバージョンにそろえる -->
 		<PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)" />
+		<!-- DataGrid も FluentAvalonia からの間接参照だけでは最小バージョンに解決されるため、明示的に指定する。
+		     本体とは別のリポジトリで独自にバージョンが付いているので、AvaloniaVersion ではなく DataGrid の版を書く -->
+		<PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
 
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
