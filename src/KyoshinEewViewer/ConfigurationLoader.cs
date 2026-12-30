@@ -49,17 +49,24 @@ public static class ConfigurationLoader
 	/// </summary>
 	private static bool _workflowsLoadedFromApplicationData = true;
 
+	/// <summary>
+	/// 起動引数で設定ディレクトリが指定されているか。
+	/// 指定されている場合はアプリケーションデータディレクトリ (= 設定ディレクトリ) だけを読み書きする
+	/// </summary>
+	private static bool IsConfigDirectorySpecified => StartupOptions.Current?.ConfigDirectory != null;
+
 	public static KyoshinEewViewerConfiguration Load()
 	{
 		KyoshinEewViewerConfiguration? config;
 
 		// 旧バージョンから設定ファイルを移行
-		MigrateLegacyConfigFiles();
+		if (!IsConfigDirectorySpecified)
+			MigrateLegacyConfigFiles();
 
 		try
 		{
-			// カレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
-			if (LoadPrivate(out config, false))
+			// 設定ディレクトリの指定がなければカレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
+			if (!IsConfigDirectorySpecified && LoadPrivate(out config, false))
 				_configLoadedFromApplicationData = false;
 			else if (LoadPrivate(out config, true))
 				_configLoadedFromApplicationData = true;
@@ -155,7 +162,8 @@ public static class ConfigurationLoader
 		{
 			SavePrivate(config, _configLoadedFromApplicationData);
 		}
-		catch (UnauthorizedAccessException)
+		// 設定ディレクトリが指定されている場合、カレントディレクトリへ保存しても次回は読み込まれない
+		catch (UnauthorizedAccessException) when (!IsConfigDirectorySpecified)
 		{
 			SavePrivate(config, !_configLoadedFromApplicationData);
 		}
@@ -180,8 +188,8 @@ public static class ConfigurationLoader
 		Workflow[]? config;
 		try
 		{
-			// カレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
-			if (LoadWorkflowsPrivate(out config, false))
+			// 設定ディレクトリの指定がなければカレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
+			if (!IsConfigDirectorySpecified && LoadWorkflowsPrivate(out config, false))
 				_workflowsLoadedFromApplicationData = false;
 			else if (LoadWorkflowsPrivate(out config, true))
 				_workflowsLoadedFromApplicationData = true;
@@ -231,7 +239,8 @@ public static class ConfigurationLoader
 		{
 			SaveWorkflowsPrivate(config, _workflowsLoadedFromApplicationData);
 		}
-		catch (UnauthorizedAccessException)
+		// 設定ディレクトリが指定されている場合、カレントディレクトリへ保存しても次回は読み込まれない
+		catch (UnauthorizedAccessException) when (!IsConfigDirectorySpecified)
 		{
 			SaveWorkflowsPrivate(config, !_workflowsLoadedFromApplicationData);
 		}

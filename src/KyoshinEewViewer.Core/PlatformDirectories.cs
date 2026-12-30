@@ -23,16 +23,25 @@ public static class PlatformDirectories
 	/// アプリケーションデータディレクトリのパスを取得します
 	/// </summary>
 	/// <remarks>
+	/// 起動引数 -c で設定ディレクトリが指定された場合はそのディレクトリ、それ以外は <see cref="DefaultApplicationData"/>
+	/// </remarks>
+	public static string ApplicationData => StartupOptions.Current?.ConfigDirectory ?? DefaultApplicationData;
+
+	/// <summary>
+	/// 起動引数 -c による設定ディレクトリの指定に関わらない、アプリケーションデータディレクトリのパスを取得します
+	/// </summary>
+	/// <remarks>
+	/// 同じマシンで動いている他のインスタンスと共有するもの (Toast のアイコンなど) に使う。
 	/// Windows: %AppData%\KyoshinEewViewer\
 	/// Linux: ~/.config/KyoshinEewViewer/
 	/// macOS: ~/Library/Application Support/KyoshinEewViewer/
 	/// </remarks>
-	public static string ApplicationData
+	public static string DefaultApplicationData
 	{
 		get
 		{
 #if INTEGRATION_TEST
-			// 結合テストの実行中はユーザーの設定を読み書きしないように、プロファイル内の専用ディレクトリを使う
+			// 結合テストの実行中はユーザーの設定を読み書きしないように、カレントディレクトリ内の専用ディレクトリを使う
 			if (StartupOptions.Current?.IsIntegrationTestRun == true)
 				return Path.Combine(Environment.CurrentDirectory, "appdata");
 #endif
@@ -68,11 +77,15 @@ public static class PlatformDirectories
 	/// Windows: %AppData%\KyoshinEewViewer\
 	/// Linux: ~/.config/KyoshinEewViewer/
 	/// macOS: ~/Library/Logs/KyoshinEewViewer/
+	/// 起動引数 -c で設定ディレクトリが指定された場合は、どの OS でも設定ディレクトリ内の Logs
 	/// </remarks>
 	public static string Logs
 	{
 		get
 		{
+			// 設定ディレクトリが指定された場合は、macOS でもほかのファイルと同じディレクトリに出力する
+			if (StartupOptions.Current?.ConfigDirectory != null)
+				return Path.Combine(ApplicationData, "Logs");
 #if INTEGRATION_TEST
 			if (StartupOptions.Current?.IsIntegrationTestRun == true)
 				return Path.Combine(ApplicationData, "Logs");

@@ -6,8 +6,19 @@ public class StartupOptions
 {
 	public static StartupOptions? Current { get; set; }
 
-	[Option('c', "CurrentDirectory", Required = false)]
-	public string? CurrentDirectory { get; set; }
+	/// <summary>
+	/// 設定ディレクトリ。指定すると、設定・ワークフロー・テーマ・ログ・キャッシュをすべてこのディレクトリで読み書きし、
+	/// カレントディレクトリもこのディレクトリに変更する。起動時に絶対パスへ変換される
+	/// </summary>
+	[Option('c', "config-dir", Required = false)]
+	public string? ConfigDirectory { get; set; }
+
+	/// <summary>
+	/// カレントディレクトリ。設定の読み書き先は変えない。
+	/// クラッシュ後の再起動で、起動時のカレントディレクトリを引き継ぐために使う
+	/// </summary>
+	[Option("working-directory", Required = false)]
+	public string? WorkingDirectory { get; set; }
 
 	[Option('s', "Standalone", Required = false)]
 	public string? StandaloneSeriesName { get; set; }

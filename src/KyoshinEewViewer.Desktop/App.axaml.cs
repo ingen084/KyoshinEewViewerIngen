@@ -62,7 +62,8 @@ public class App : Application
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
-			KyoshinEewViewerApp.Selector = ThemeSelector.Create(".");
+			// 設定ディレクトリが指定された場合は、そのディレクトリ (アプリケーションデータディレクトリ) のテーマだけを読み込む
+			KyoshinEewViewerApp.Selector = ThemeSelector.Create(StartupOptions.Current?.ConfigDirectory is null ? "." : null);
 			KyoshinEewViewerApp.Selector.EnableThemes(this);
 			desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 
@@ -96,7 +97,13 @@ public class App : Application
 				{
 					// Windows 10 1709 より前の Windows には存在しないため、ダンプの保存は諦める
 				}
-				RegisterApplicationRestart($"-c \"{Environment.CurrentDirectory.Replace("\"", "\\\"")}\" {(StartupOptions.Current?.StandaloneSeriesName is { } ssn ? $"-s {ssn.Replace("\"", "\\\"")}" : "")}", RestartFlags.None);
+				// 再起動後もカレントディレクトリ (実行ディレクトリの config.json を読むため) と設定ディレクトリを引き継ぐ
+				var restartArguments = $"--working-directory {QuoteArgument(Environment.CurrentDirectory)}";
+				if (StartupOptions.Current?.ConfigDirectory is { } configDirectory)
+					restartArguments += $" -c {QuoteArgument(configDirectory)}";
+				if (StartupOptions.Current?.StandaloneSeriesName is { } ssn)
+					restartArguments += $" -s {QuoteArgument(ssn)}";
+				RegisterApplicationRestart(restartArguments, RestartFlags.None);
 			}
 
 			// NOTE: 旧バージョンからの移行
@@ -336,6 +343,13 @@ public class App : Application
 		ServiceLocator.SetProvider(services.BuildServiceProvider());
 		base.RegisterServices();
 	}
+
+	/// <summary>
+	/// Windows のコマンドライン引数として1つに解釈されるよう引用符で囲む。
+	/// 末尾の \ (ドライブのルートなど) は閉じの引用符をエスケープしてしまうため重ねる
+	/// </summary>
+	private static string QuoteArgument(string value)
+		=> $"\"{value.Replace("\"", "\\\"")}{(value.EndsWith('\\') ? "\\" : "")}\"";
 
 	private static NotificationProvider? CreateNotificationProvider()
 	{

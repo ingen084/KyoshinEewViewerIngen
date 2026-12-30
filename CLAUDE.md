@@ -295,9 +295,11 @@ xUnit を使用。`tests/` ディレクトリに存在するプロジェクト�
 
 ### ユーザーの環境との隔離
 
-結合テストの実行中 (`StartupOptions.IsIntegrationTestRun`) は、`PlatformDirectories.ApplicationData` がプロファイル内の `appdata` に切り替わり、Toast 用のレジストリ登録も行わない。AppData やレジストリなど、ユーザーごとに1つしかない場所へ書き込む処理を追加するときは、この隔離に入るようにする。
+起動引数 `-c <ディレクトリ>` (`--config-dir`) で設定ディレクトリを指定すると、`PlatformDirectories.ApplicationData` がそのディレクトリになり、設定・ワークフロー・テーマ・ログ・キャッシュをすべてそこで読み書きする。カレントディレクトリもそのディレクトリに変わる。ファイルを保存する処理を追加するときは `PlatformDirectories.ApplicationData` の下に置き、この切り替えに入るようにする。同じマシンの他のインスタンスと共有するもの (Toast のアイコン) だけは `PlatformDirectories.DefaultApplicationData` に置く。
 
-`-c` だけの通常のテスト起動には適用されない。ワークフローとテーマの保存は AppData へ書かれる (`workflows.json` がカレントディレクトリにあれば、ワークフローはそちらへ書かれる)。Toast のレジストリ登録は同じマシンで動いている本番インスタンスと共有し、最後に終了したインスタンスが削除する。
+結合テストの実行中 (`StartupOptions.IsIntegrationTestRun`) は、`PlatformDirectories.DefaultApplicationData` がカレントディレクトリ内の `appdata` に切り替わり、Toast 用のレジストリ登録も行わない。レジストリなど、ユーザーごとに1つしかない場所へ書き込む処理を追加するときは、この隔離に入るようにする。
+
+`-c` だけの通常のテスト起動では、Toast のレジストリ登録を同じマシンで動いている本番インスタンスと共有し、最後に終了したインスタンスが削除する。
 
 ### UIテスト
 

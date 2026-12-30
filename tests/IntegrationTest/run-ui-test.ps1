@@ -25,11 +25,10 @@ $WorkDir = (Resolve-Path $WorkDir).Path
 
 $profileDir = Initialize-ProfileDir -WorkDir $WorkDir -ProfileTemplate $ProfileTemplate
 
-# 結合テストの実行中、アプリはユーザーの設定ディレクトリの代わりにプロファイル内の appdata を読み書きする
-$appDataDir = Join-Path $profileDir 'appdata'
-$themesDir = Join-Path $appDataDir 'Themes'
+# アプリは -c で指定したプロファイルディレクトリで設定・ワークフロー・テーマを読み書きする
+$themesDir = Join-Path $profileDir 'Themes'
 New-Item -ItemType Directory -Force $themesDir | Out-Null
-Set-Content (Join-Path $appDataDir 'workflows.json') '[]' -Encoding utf8NoBOM
+Set-Content (Join-Path $profileDir 'workflows.json') '[]' -Encoding utf8NoBOM
 Copy-Item (Join-Path $PSScriptRoot 'profiles/ui-test-theme.json') $themesDir
 
 # 電文や音声のキャッシュをユーザーのアプリと共有しないように、一時ディレクトリも分ける
