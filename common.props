@@ -63,7 +63,7 @@
 	</PropertyGroup>
 	
 	<PropertyGroup>
-        <AvaloniaVersion>12.1.6</AvaloniaVersion>
+        <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <DotnetVersion>11.0.0</DotnetVersion>
     </PropertyGroup>
 
@@ -75,6 +75,8 @@
 		<PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
 		<PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
 		<PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+		<PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)" />
+		<PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
 
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
