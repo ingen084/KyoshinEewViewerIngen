@@ -52,14 +52,9 @@ function Wait-Sentinel([string]$Path, [int]$TimeoutSec) {
 	throw "センチネルファイルが時間内に作成されませんでした: $Path"
 }
 
-# アプリのログの出力先を返す
+# アプリのログの出力先を返す。-c でプロファイルディレクトリを指定して起動すると、macOS も含めてプロファイル内の Logs に出力する
 function Get-AppLogDirs([string]$ProfileDir) {
-	$logDirs = @(Join-Path $ProfileDir 'Logs')
-	# macOSは設定に関わらず標準のログディレクトリへ出力する。結合テストの実行中はプロファイル内の専用ディレクトリになる
-	if ($IsMacOS) {
-		$logDirs += Join-Path $ProfileDir 'appdata/Logs'
-	}
-	return $logDirs
+	return @(Join-Path $ProfileDir 'Logs')
 }
 
 # ログから指定の文字列に続く部分を探す。見つからなければ $null を返す

@@ -140,7 +140,8 @@ internal static class WindowsToastIdentity
 	{
 		try
 		{
-			var dir = PlatformDirectories.ApplicationData;
+			// レジストリの登録は他のインスタンスと共有するため、設定ディレクトリを指定して起動しても共通の場所に置く
+			var dir = PlatformDirectories.DefaultApplicationData;
 			PlatformDirectories.EnsureDirectoryExists(dir);
 			var path = Path.Combine(dir, "notification-icon.png");
 

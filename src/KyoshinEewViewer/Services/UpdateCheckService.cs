@@ -466,7 +466,7 @@ public partial class UpdateCheckService : ObservableObject
 		}
 
 		// 再起動
-		Process.Start(currentExe);
+		Process.Start(currentExe, RestartArguments);
 		Shutdown();
 	}
 
@@ -520,24 +520,41 @@ public partial class UpdateCheckService : ObservableObject
 			catch { }
 		}
 
-		await ReplaceAfterExitAsync("mv -f \"$2\" \"$3\" && exec \"$3\"", stagedExe, currentExe);
+		await ReplaceAfterExitAsync("mv -f \"$staged\" \"$target\" && exec \"$target\" \"$@\"", stagedExe, currentExe);
 	}
+
+	/// <summary>
+	/// 更新後の起動に渡す引数。設定ディレクトリを指定して起動している場合は、更新後も同じディレクトリを使う
+	/// </summary>
+	private static string[] RestartArguments
+		=> StartupOptions.Current?.ConfigDirectory is { } configDirectory ? ["-c", configDirectory] : [];
 
 	/// <summary>
 	/// 現在のプロセスの終了を待ってから更新ファイルを置き換えて起動するスクリプトを開始し、アプリケーションを終了する<br/>
 	/// 単一ファイル形式の実行ファイルは、アセンブリを読み込むたびに起動時のパスで自身を開き直す。
 	/// 実行中に置き換えると旧バージョンが新しいファイルを読んで異常終了するため、置き換えは終了後に行う
 	/// </summary>
-	/// <param name="replaceScript">置き換えと起動を行うシェルスクリプト。$2 に配置済みの更新ファイル、$3 に置き換え先が渡される</param>
+	/// <param name="replaceScript">
+	/// 置き換えと起動を行うシェルスクリプト。$staged に配置済みの更新ファイル、$target に置き換え先、
+	/// 位置パラメーター ("$@") に起動時に渡す引数 (<see cref="RestartArguments"/>) が入る
+	/// </param>
 	private async Task ReplaceAfterExitAsync(string replaceScript, string stagedPath, string targetPath)
 	{
-		Process.Start(new ProcessStartInfo
+		var startInfo = new ProcessStartInfo
 		{
 			FileName = "/bin/sh",
-			ArgumentList = { "-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; " + replaceScript, "kevi-update", ProcessId.ToString(), stagedPath, targetPath },
+			ArgumentList =
+			{
+				"-c",
+				"while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; staged=\"$2\"; target=\"$3\"; shift 3; " + replaceScript,
+				"kevi-update", ProcessId.ToString(), stagedPath, targetPath,
+			},
 			UseShellExecute = false,
 			CreateNoWindow = true
-		});
+		};
+		foreach (var argument in RestartArguments)
+			startInfo.ArgumentList.Add(argument);
+		Process.Start(startInfo);
 
 		await Task.Delay(100);
 		Shutdown();
@@ -651,7 +668,8 @@ public partial class UpdateCheckService : ObservableObject
 			catch { }
 		}
 
-		await ReplaceAfterExitAsync("rm -rf \"$3\" && mv \"$2\" \"$3\" && exec /usr/bin/open \"$3\"", stagedAppPath, appToOpen);
+		// open は --args 以降をアプリへ渡す。渡す引数があるときだけ --args を付ける (${1+...} は $1 があるときだけ展開される)
+		await ReplaceAfterExitAsync("rm -rf \"$target\" && mv \"$staged\" \"$target\" && exec /usr/bin/open \"$target\" ${1+--args} \"$@\"", stagedAppPath, appToOpen);
 	}
 
 	public void StartUpdateCheckTask()

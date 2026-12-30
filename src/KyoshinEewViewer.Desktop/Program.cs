@@ -4,6 +4,7 @@ using KyoshinEewViewer;
 using KyoshinEewViewer.Core;
 using System;
 using System.Globalization;
+using System.IO;
 
 namespace KyoshinEewViewer.Desktop;
 
@@ -21,7 +22,13 @@ internal static class Program
 			.WithParsed(o =>
 			{
 				StartupOptions.Current = o;
-				if (StartupOptions.Current.CurrentDirectory is { } cd)
+				// 相対パスで指定された場合に備え、カレントディレクトリを変更する前に絶対パスにする
+				if (o.ConfigDirectory is { } configDirectory)
+				{
+					o.ConfigDirectory = Path.GetFullPath(configDirectory);
+					Directory.CreateDirectory(o.ConfigDirectory);
+				}
+				if ((o.WorkingDirectory ?? o.ConfigDirectory) is { } cd)
 					Environment.CurrentDirectory = cd;
 				if (o.ConsoleLog)
 					LoggingAdapter.EnableConsoleLogger = true;
