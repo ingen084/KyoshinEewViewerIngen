@@ -63,7 +63,7 @@
 	</PropertyGroup>
 	
 	<PropertyGroup>
-        <AvaloniaVersion>12.1.6</AvaloniaVersion>
+        <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <DotnetVersion>11.0.0</DotnetVersion>
     </PropertyGroup>
 
@@ -75,6 +75,9 @@
 		<PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
 		<PackageReference Include="Avalonia.HarfBuzz" Version="$(AvaloniaVersion)" />
 		<PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+		<!-- ColorPicker は Avalonia 本体と同時にリリースされ、本体の内部 API を使う。
+		     FluentAvalonia からの間接参照だけでは FluentAvalonia が求める最小バージョンに解決されるため、本体と同じバージョンにそろえる -->
+		<PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)" />
 
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
