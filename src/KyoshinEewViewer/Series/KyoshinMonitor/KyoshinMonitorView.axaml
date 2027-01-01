@@ -153,6 +153,12 @@
                                 <TextBlock IsVisible="{Binding CurrentInformationHost.AxisDisconnected}" Text="&#xf127;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
                                 <TextBlock FontSize="11" Margin="3,0" Text="AXIS" ToolTip.Tip="AXISから緊急地震速報を受信しています。" />
                             </StackPanel>
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.BosaiNetworkReceiving}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                        Classes.disconnected="{Binding CurrentInformationHost.BosaiNetworkDisconnected}">
+                                <TextBlock IsVisible="{Binding !CurrentInformationHost.BosaiNetworkDisconnected}" Text="&#xf09e;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.BosaiNetworkDisconnected}" Text="&#xf127;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock FontSize="11" Margin="3,0" Text="BosaiNetwork" ToolTip.Tip="BosaiNetworkから緊急地震速報を受信しています。" />
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.DmdataEewClientEnabled}" VerticalAlignment="Top" HorizontalAlignment="Left"
                                         Classes.disconnected="{Binding CurrentInformationHost.DmdataEewClientDisconnected}"
                                         Classes.notReceiving="{Binding CurrentInformationHost.DmdataEewClientNotReceiving}"

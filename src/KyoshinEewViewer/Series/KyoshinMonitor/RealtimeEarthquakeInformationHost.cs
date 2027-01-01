@@ -9,8 +9,10 @@ using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.CustomControl;
 using SkiaSharp;
 using KyoshinEewViewer.Map;
+using BosaiNetworkSharp.WebSocket;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis.ApiModels;
+using KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork;
 using System.Reactive.Linq;
 using System.Text.Json;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis.ApiModels.Message;
@@ -33,6 +35,8 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 	public EewTelegramSubscriber EewTelegramSubscriber { get; }
 	private AxisEewReceiver AxisEewReceiver { get; }
 	public AxisInformationProvider AxisInformationProvider { get; }
+	private BosaiNetworkEewReceiver BosaiNetworkEewReceiver { get; }
+	public BosaiNetworkInformationProvider BosaiNetworkInformationProvider { get; }
 	private TimerService TimerService { get; }
 
 	private KyoshinEventStateTracker EventStateTracker { get; } = new();
@@ -47,6 +51,7 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		TimerService timerService,
 		TelegramProvideService telegramProvider,
 		AxisInformationProvider axisInformationProvider,
+		BosaiNetworkInformationProvider bosaiNetworkInformationProvider,
 		ObservationPointsUpdateService observationPointsUpdateService
 	) : base(false, config)
 	{
@@ -68,6 +73,7 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		SignalNowEewReceiver = new SignalNowFileWatcher(AppLog.Create<SignalNowFileWatcher>(), config, EewController, TimerService);
 		EewTelegramSubscriber = new EewTelegramSubscriber(AppLog.Create<EewTelegramSubscriber>(), EewController, telegramProvider, TimerService);
 		AxisEewReceiver = new AxisEewReceiver(AppLog.Create<AxisEewReceiver>(), EewController);
+		BosaiNetworkEewReceiver = new BosaiNetworkEewReceiver(AppLog.Create<BosaiNetworkEewReceiver>(), config, EewController, () => TimerService.CurrentTime);
 		DmdataEewClientReceiver = new DmdataEewClientReceiver(AppLog.Create<DmdataEewClientReceiver>(), config, EewController, TimerService);
 
 		DmdataEewClientReceiver.ObservePropertyChanged(x => x.IsEnabled).SubscribeLoggingErrors(x => DmdataEewClientEnabled = x);
@@ -94,6 +100,7 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		KyoshinMonitorWatcher.TimeSyncRequested += TimerService.SyncTimeNow;
 
 		AxisInformationProvider = axisInformationProvider;
+		BosaiNetworkInformationProvider = bosaiNetworkInformationProvider;
 
 		// EEW受信
 		EewController.EewUpdated += (time, eews) =>
@@ -184,10 +191,16 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		});
 		AxisInformationProvider.MessageReceived += AxisMessageReceived;
 
+		BosaiNetworkInformationProvider.ObservePropertyChanged(x => x.IsReceivingEew).SubscribeLoggingErrors(e => BosaiNetworkReceiving = e);
+		BosaiNetworkInformationProvider.ObservePropertyChanged(x => x.IsConnected).SubscribeLoggingErrors(e => BosaiNetworkDisconnected = !e);
+		BosaiNetworkInformationProvider.DataReceived += BosaiNetworkDataReceived;
+
 		// 全EEWソース受信失敗の判定
 		Observable.CombineLatest(
 				this.ObservePropertyChanged(x => x.AxisReceiving).AsUnitObservable(),
 				this.ObservePropertyChanged(x => x.AxisDisconnected).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.BosaiNetworkReceiving).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.BosaiNetworkDisconnected).AsUnitObservable(),
 				this.ObservePropertyChanged(x => x.IsSignalNowEewReceiving).AsUnitObservable(),
 				this.ObservePropertyChanged(x => x.DmdataReceiving).AsUnitObservable(),
 				this.ObservePropertyChanged(x => x.DmdataDisconnected).AsUnitObservable(),
@@ -199,6 +212,7 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 				this.ObservePropertyChanged(x => x.KyoshinMonitorDisconnected).AsUnitObservable())
 			.SubscribeLoggingErrors(e => {
 				AllEewSourceFailed = (!AxisReceiving || AxisDisconnected) &&
+									 (!BosaiNetworkReceiving || BosaiNetworkDisconnected) &&
 									 !IsSignalNowEewReceiving &&
 									 (!DmdataReceiving || DmdataDisconnected) &&
 									 (!DmdataEewClientEnabled || DmdataEewClientDisconnected || DmdataEewClientNotReceiving) &&
@@ -227,6 +241,7 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 
 		TimerService.StartMainTimer();
 		AxisInformationProvider.Initialize();
+		BosaiNetworkInformationProvider.Initialize();
 	}
 
 	private void OnTimeJumpDetected(TimeSpan jump)
@@ -276,6 +291,21 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		catch (Exception ex)
 		{
 			Logger.LogError(ex, "AXISのEEWメッセージ処理中にエラーが発生しました");
+		}
+	}
+
+	private void BosaiNetworkDataReceived(BosaiNetworkDataFrame frame)
+	{
+		try
+		{
+			if (!frame.Channel.StartsWith("telegram.eew.", StringComparison.Ordinal))
+				return;
+
+			BosaiNetworkEewReceiver.Receive(frame);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogWarning(ex, "BosaiNetwork のEEWメッセージ処理中にエラーが発生しました");
 		}
 	}
 }

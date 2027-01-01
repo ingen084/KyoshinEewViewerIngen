@@ -16,6 +16,7 @@ using KyoshinEewViewer.Series.Tsunami;
 using KyoshinEewViewer.Series.Typhoon;
 using KyoshinEewViewer.Services;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis;
+using KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork;
 using KyoshinEewViewer.Services.Feedback;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
@@ -62,9 +63,11 @@ public static class KyoshinEewViewerApp
 		services.AddSingleton<DmdataRedundantTelegramPublisher>();
 		services.AddSingleton<JmaXmlTelegramPublisher>();
 		services.AddSingleton<AxisInformationProvider>();
+		services.AddSingleton<BosaiNetworkInformationProvider>();
 
 		// 設定ページ
 		services.AddSingleton<DmdataSettingPage>();
+		services.AddSingleton<BosaiNetworkSettingPage>();
 		services.AddSingleton<AxisSettingPage>();
 		services.AddSingleton<FeedbackSettingPage>();
 

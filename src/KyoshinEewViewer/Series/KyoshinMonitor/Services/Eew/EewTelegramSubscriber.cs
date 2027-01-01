@@ -80,50 +80,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 					}
 					Logger.LogInformation("dmdataからEEWを受信しました: {EventId} ({Status})", report.Head.EventId, report.Control.Status);
 
-					var earthquake = report.EewBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
-					var warningAreas = report.EewBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category.Kind.CodeAsInt is 10 or 11 or 19)).ToArray();
-					var eew = new Models.Eew
-					{
-						Id = report.Head.EventId,
-						IsTraining = isTraining,
-						Source = EewSource.Dmdata,
-						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice})",
-						ReceiveTime = Timer.CurrentTime,
-						SerialNo = report.Head.SerialAsInt,
-						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
-						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
-						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
-						// TODO LPGM
-						Hypocenter = new EewHypocenter
-						{
-							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
-							Place = earthquake.Hypocenter.Area.Name,
-							Location = CoordinateConverter.GetLocation(earthquake.Hypocenter.Area.Coordinate.Value),
-							Magnitude = earthquake.Magnitude.ValueAsFloat is { } m && !float.IsNaN(m) ? m : null,
-							Depth = CoordinateConverter.GetDepth(earthquake.Hypocenter.Area.Coordinate.Value) ?? -1,
-							IsTemporary = earthquake.Condition == "仮定震源要素",
-							Accuracy = new EewHypocenterAccuracy
-							{
-								IsLocked = earthquake.Hypocenter.Accuracy.EpicenterRank2AsInt == 9,
-								LocationAccuracy = earthquake.Hypocenter.Accuracy.EpicenterRankAsInt,
-								DepthAccuracy = earthquake.Hypocenter.Accuracy.DepthRankAsInt,
-								MagnitudeAccuracy = earthquake.Hypocenter.Accuracy.MagnitudeCalculationRankAsInt,
-							},
-						},
-						IntensityForecastMap = report.EewBody.Intensity?.Forecast?.Prefs
-							.SelectMany(p => p.Areas.Select(a => (a.CodeAsInt, (a.ForecastIntTo == "over" ? a.ForecastIntFrom : a.ForecastIntTo).ToJmaIntensity())))
-							.Where(a => a.Item2 != JmaIntensity.Unknown)
-							.ToDictionary(k => k.CodeAsInt, v => v.Item2),
-						WarningAreas = (warningAreas?.Any() ?? false) ? new EewWarningAreas
-						{
-							DisplaySource = "DM-D.S.S 予報電文",
-							SerialNo = report.Head.SerialAsInt,
-							Codes = warningAreas?.Select(a => a.CodeAsInt).ToArray() ?? [],
-							Names = EewAreaGroups.Compressor.Compress(warningAreas?.Select(a => a.Name).ToArray() ?? []),
-						} : null,
-						IsWarning = report.EewBody.Comments?.WarningCommentCode.Contains("0201") ?? false,
-					};
-
+					var eew = EewJmaXmlConverter.CreateForecastEew(report, EewSource.Dmdata, "DM-D.S.S", isTraining, Timer.CurrentTime);
 					EewController.Update(eew, t.ArrivalTime);
 				}
 				catch (Exception ex)
@@ -181,39 +138,8 @@ public partial class EewTelegramSubscriber : ObservableObject
 					}
 					Logger.LogInformation("dmdataからEEW警報を受信しました: {EventId} ({Status})", report.Head.EventId, report.Control.Status);
 
-					var earthquake = report.EewBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
-					var warningAreas = report.EewBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category.Kind.CodeAsInt is 10 or 11 or 19)).ToArray();
-					EewController.UpdateWarning(new Models.Eew
-					{
-						Id = report.Head.EventId,
-						IsTraining = isTraining,
-						Source = EewSource.Dmdata,
-						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice}) 警報電文",
-						ReceiveTime = Timer.CurrentTime,
-						SerialNo = report.Head.SerialAsInt,
-						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
-						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
-						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
-						Hypocenter = new EewHypocenter
-						{
-							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
-							Place = earthquake.Hypocenter.Area.Name,
-							Location = CoordinateConverter.GetLocation(earthquake.Hypocenter.Area.Coordinate.Value),
-							Magnitude = earthquake.Magnitude.ValueAsFloat is { } m && !float.IsNaN(m) ? m : null,
-							Depth = CoordinateConverter.GetDepth(earthquake.Hypocenter.Area.Coordinate.Value) ?? -1,
-							IsTemporary = earthquake.Condition == "仮定震源要素",
-						},
-
-						IsWarning = true,
-						WarningAreas = new EewWarningAreas
-						{
-							DisplaySource = "DM-D.S.S 警報電文",
-							SerialNo = report.Head.SerialAsInt,
-							Codes = warningAreas?.Select(a => a.CodeAsInt).ToArray() ?? [],
-							Names = EewAreaGroups.Compressor.Compress(warningAreas?.Select(a => a.Name).ToArray() ?? []),
-							IsWarningTelegram = true,
-						},
-					}, t.ArrivalTime);
+					var eew = EewJmaXmlConverter.CreateWarningEew(report, EewSource.Dmdata, "DM-D.S.S", isTraining, Timer.CurrentTime);
+					EewController.UpdateWarning(eew, t.ArrivalTime);
 				}
 				catch (Exception ex)
 				{

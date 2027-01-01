@@ -30,7 +30,7 @@ public class ExternalRelayProhibitionTests
 		Assert.DoesNotContain("例外", webhook.LatestResponse);
 
 		// 他の受信元は制限の対象にならない
-		foreach (var source in new[] { EewSource.KyoshinMonitor, EewSource.SignalNowProfessional, EewSource.Dmdata, EewSource.Axis })
+		foreach (var source in new[] { EewSource.KyoshinMonitor, EewSource.SignalNowProfessional, EewSource.Dmdata, EewSource.Axis, EewSource.BosaiNetwork, EewSource.BosaiNetworkFree })
 		{
 			var allowed = EewEvent.FromEewModel(null!, EewEventType.New, EewMock.NORMAL with { Source = source }, false);
 			Assert.False(allowed.IsExternalRelayProhibited);
@@ -84,7 +84,7 @@ public class ExternalRelayProhibitionTests
 	[Fact(DisplayName = "EEW Client の取消は他の受信元から受信した EEW に適用しても外部へ送信せず、取消の後に受信した EEW にも制限を引き継ぐ")]
 	public void EEWClientの取消は他の受信元のEEWに適用しても外部へ送信しない()
 	{
-		foreach (var source in new[] { EewSource.KyoshinMonitor, EewSource.SignalNowProfessional, EewSource.Dmdata, EewSource.Axis })
+		foreach (var source in new[] { EewSource.KyoshinMonitor, EewSource.SignalNowProfessional, EewSource.Dmdata, EewSource.Axis, EewSource.BosaiNetwork, EewSource.BosaiNetworkFree })
 		{
 			var (controller, events) = CreateController();
 

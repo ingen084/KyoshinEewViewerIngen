@@ -560,6 +560,99 @@ public class EewControllerTests
 		Assert.False(Assert.Single(updatedEews.Last()).IsTraining);
 	}
 
+	[Fact(DisplayName = "BosaiNetwork有料版はdmdataと同等に扱い_無料版は強震モニタより優先しSNPやAXISと補い合う")]
+	public void BosaiNetwork有料版と無料版の優先順位と補完が正しく動作する()
+	{
+		var controller = CreateController();
+		var updatedEews = new List<Eew[]>();
+		controller.EewUpdated += (_, eews) => updatedEews.Add(eews);
+		var baseTime = new DateTime(2026, 11, 8, 12, 0, 0);
+
+		var kmoni = CreateEew(baseTime) with { Source = EewSource.KyoshinMonitor, DisplaySource = "強震モニタ" };
+		var bnFree = CreateEew(baseTime.AddSeconds(1)) with
+		{
+			Source = EewSource.BosaiNetworkFree,
+			DisplaySource = "BosaiNetwork",
+			Hypocenter = EewMock.NORMAL.Hypocenter! with { Accuracy = null },
+			IntensityForecastMap = null,
+			WarningAreas = null,
+		};
+		var axis = CreateEew(baseTime.AddSeconds(2)) with
+		{
+			Source = EewSource.Axis,
+			DisplaySource = "AXIS",
+			IntensityForecastMap = new() { [450] = JmaIntensity.Int4 },
+		};
+		var bnPaid = CreateEew(baseTime.AddSeconds(3)) with
+		{
+			Source = EewSource.BosaiNetwork,
+			DisplaySource = "BosaiNetwork(テスト気象台)",
+			Hypocenter = EewMock.NORMAL.Hypocenter! with { Accuracy = new() { IsLocked = true, LocationAccuracy = 4, DepthAccuracy = 4, MagnitudeAccuracy = 5 } },
+			IntensityForecastMap = new() { [450] = JmaIntensity.Int5Lower },
+			WarningAreas = new EewWarningAreas { DisplaySource = "BosaiNetwork 予報電文", SerialNo = 1, Codes = [450], Names = ["テスト県東部"] },
+		};
+		var eewClient = CreateEew(baseTime.AddSeconds(4)) with
+		{
+			Source = EewSource.DmdataEewClient,
+			DisplaySource = "EEW Client",
+			CalculatedIntensityForecastMap = new() { [450] = JmaIntensity.Int5Upper },
+			CalculatedIntensityForecastSource = "EEW Client",
+		};
+
+		// 強震モニタ -> BosaiNetworkFree (優先) -> AXIS (予想震度補完) -> BosaiNetworkPaid (優先) -> EEW Client (計算値補完)
+		controller.Update(kmoni, kmoni.ReceiveTime);
+		controller.Update(bnFree, bnFree.ReceiveTime);
+		Assert.Equal(EewSource.BosaiNetworkFree, Assert.Single(updatedEews.Last()).Source);
+
+		controller.Update(axis, axis.ReceiveTime);
+		var afterAxis = Assert.Single(updatedEews.Last());
+		Assert.Equal(EewSource.BosaiNetworkFree, afterAxis.Source);
+		Assert.Equal(JmaIntensity.Int4, afterAxis.IntensityForecastMap?[450]);
+
+		controller.Update(bnPaid, bnPaid.ReceiveTime);
+		var afterPaid = Assert.Single(updatedEews.Last());
+		Assert.Equal(EewSource.BosaiNetwork, afterPaid.Source);
+		Assert.True(afterPaid.Hypocenter?.Accuracy?.IsLocked);
+		Assert.NotNull(afterPaid.WarningAreas);
+		Assert.Equal([450], afterPaid.WarningAreas.Codes);
+
+		controller.Update(eewClient, eewClient.ReceiveTime);
+		var afterClient = Assert.Single(updatedEews.Last());
+		Assert.Equal(EewSource.BosaiNetwork, afterClient.Source);
+		Assert.Equal(JmaIntensity.Int5Upper, afterClient.CalculatedIntensityForecastMap?[450]);
+		Assert.Equal(JmaIntensity.Int5Lower, afterClient.IntensityForecastMap?[450]);
+	}
+
+	[Fact(DisplayName = "警報地域のない警報電文のあとに同じ報数で警報地域付き警報電文を受信すると補完される")]
+	public void 警報地域のない警報電文のあとに同じ報数で警報地域付き警報電文を受信すると補完される()
+	{
+		var controller = CreateController();
+		var updatedEews = new List<Eew[]>();
+		controller.EewUpdated += (_, eews) => updatedEews.Add(eews);
+		var baseTime = new DateTime(2026, 11, 8, 12, 0, 0);
+
+		var freeWarning = CreateWarningEew(baseTime) with
+		{
+			Source = EewSource.BosaiNetworkFree,
+			DisplaySource = "BosaiNetwork 警報電文",
+			WarningAreas = null,
+		};
+		var paidWarning = CreateWarningEew(baseTime.AddSeconds(1)) with
+		{
+			Source = EewSource.BosaiNetwork,
+			DisplaySource = "BosaiNetwork(テスト気象台) 警報電文",
+		};
+
+		controller.UpdateWarning(freeWarning, baseTime);
+		Assert.Null(Assert.Single(updatedEews.Last()).WarningAreas);
+
+		controller.UpdateWarning(paidWarning, baseTime.AddSeconds(1));
+		var actual = Assert.Single(updatedEews.Last());
+		Assert.Equal(EewSource.BosaiNetwork, actual.Source);
+		Assert.NotNull(actual.WarningAreas);
+		Assert.Equal([200], actual.WarningAreas.Codes);
+	}
+
 	private static Eew CreateWarningEew(DateTime receiveTime)
 		=> CreateEew(receiveTime) with
 		{
