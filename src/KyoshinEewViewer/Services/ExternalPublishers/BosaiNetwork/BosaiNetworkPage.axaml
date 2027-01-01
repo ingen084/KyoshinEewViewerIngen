@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+             xmlns:vm="using:KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1800"
+             x:DataType="vm:BosaiNetworkSettingPage" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork.BosaiNetworkPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Expander Header="BosaiNetwork とは" IsExpanded="True" Margin="5">
+                <control:MarkdownViewer HorizontalAlignment="Stretch" Source="avares://KyoshinEewViewer/Assets/BosaiNetworkAbout.md" />
+            </Expander>
+
+            <TextBlock Text="アカウント連携" FontWeight="Bold" Margin="10,20,10,5" />
+            <Border
+                Background="{DynamicResource ExpanderHeaderBackground}"
+                MinHeight="72"
+                Padding="{DynamicResource SettingsExpanderItemPadding}"
+                BorderThickness="1" BorderBrush="#19000000"
+                CornerRadius="4" Margin="10,3,10,0">
+                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                    <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding AuthStatusString}" />
+                        <TextBlock Text="OAuth 2.1 で BosaiNetwork アカウントと連携します。" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                    </StackPanel>
+                    <Panel Grid.Column="2">
+                        <Button Classes="accent" Content="アカウント連携する" Command="{Binding AuthorizeBosaiNetwork}" HorizontalAlignment="Center">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="!Client.IsAuthenticated" />
+                                    <Binding Path="AuthorizeCancellationTokenSource" Converter="{x:Static ObjectConverters.IsNull}" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+                        <Button Content="連携をキャンセル" Command="{Binding CancelAuthorizeBosaiNetwork}"
+                                IsVisible="{Binding AuthorizeCancellationTokenSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Content="アカウント連携解除" Command="{Binding UnauthorizeBosaiNetwork}" HorizontalAlignment="Center"
+                                IsVisible="{Binding Client.IsAuthenticated}">
+                            <Button.Styles>
+                                <Style>
+                                    <Style.Resources>
+                                        <SolidColorBrush x:Key="ThemeBorderMidBrush">Red</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ThemeControlHighBrush">DarkRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackground">DarkRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver">Red</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPressed">OrangeRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForeground">White</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForegroundPointerOver">White</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForegroundPressed">White</SolidColorBrush>
+                                    </Style.Resources>
+                                </Style>
+                            </Button.Styles>
+                        </Button>
+                    </Panel>
+                </Grid>
+            </Border>
+
+            <Border
+                IsVisible="{Binding Client.LastErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Background="{DynamicResource WarningBackgroundColor}"
+                CornerRadius="4" Padding="12,8" Margin="10,6,10,0">
+                <TextBlock Text="{Binding Client.LastErrorMessage}" Foreground="{DynamicResource WarningForegroundColor}" />
+            </Border>
+
+            <TextBlock Text="設定" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="緊急地震速報を受信する" Description="オフにするとアカウント連携を保ったまま受信を停止します。">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.BosaiNetwork.Enable}" OnContent="する" OffContent="しない" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="訓練報を受信する" Description="気象庁の訓練電文 (exercise) を受信・表示します。試験・配信テスト電文は受信しません。">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xe4f3;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.BosaiNetwork.ReceiveTraining}" OnContent="する" OffContent="しない" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="接続先リージョン" Description="WebSocket の接続先拠点を選択します。変更すると自動で再接続されます。">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf57d;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox ItemsSource="{x:Static vm:BosaiNetworkSettingPage.RegionOptions}"
+                              SelectedItem="{Binding SelectedRegionOption}"
+                              MinWidth="160">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:BosaiNetworkRegionOption">
+                                <TextBlock Text="{Binding DisplayName}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="接続状態" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding Client.IsAuthenticated}" />
+            <Expander Margin="10,3,10,0" IsExpanded="True" MinHeight="72" IsVisible="{Binding Client.IsAuthenticated}">
+                <Expander.Header>
+                    <Grid ColumnDefinitions="45,*" VerticalAlignment="Center">
+                        <ui:FAFontIcon Glyph="&#xe012;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Column="1" Text="{Binding Client.CurrentStatus}" />
+                    </Grid>
+                </Expander.Header>
+                <StackPanel Margin="10" Spacing="8">
+                    <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto,auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="利用プラン:" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Client.SubscribedPlanDescription}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="購読チャンネル:" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Client.SubscribedChannel, TargetNullValue=-}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="接続リージョン:" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Client.CurrentRegion, TargetNullValue=-}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="受信メッセージ数:" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Client.TotalMessagesReceived, Mode=OneWay}" />
+                    </Grid>
+
+                    <Button Classes="accent" Content="今すぐ再接続"
+                            Command="{Binding ReconnectImmediately}"
+                            HorizontalAlignment="Center"
+                            Margin="0,6,0,0">
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="Client.IsReceivingEew" />
+                                <Binding Path="!Client.IsConnected" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                    </Button>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

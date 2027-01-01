@@ -15,6 +15,7 @@ using WorkflowsNamespace = KyoshinEewViewer.Services.Workflows;
 using KyoshinEewViewer.Services.Workflows.BuiltinActions;
 using KyoshinMonitorLib;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis;
+using KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork;
 using System;
 using System.Linq;
 using System.Reactive.Linq;
@@ -193,6 +194,7 @@ public partial class KyoshinMonitorSeries : SeriesBase
 		TimerService timerService,
 		TelegramProvideService telegramProvideService,
 		AxisInformationProvider axis,
+		BosaiNetworkInformationProvider bosaiNetwork,
 		Services.ObservationPointsUpdateService observationPointsUpdateService,
 		ISubWindowsService? subWindowService = null) : base(MetaData)
 	{
@@ -208,7 +210,7 @@ public partial class KyoshinMonitorSeries : SeriesBase
 
 		var eewController = new Services.Eew.EewController(AppLog.Create<Services.Eew.EewController>(), this, config, soundPlayer, workflowService);
 		PointForecastController = new(AppLog.Create<Services.Eew.EewPointForecastController>(), config, eewController, timerService);
-		CurrentInformationHost = RealtimeInformationHost = new(AppLog.Create<RealtimeEarthquakeInformationHost>(), config, eewController, timerService, telegramProvideService, axis, observationPointsUpdateService);
+		CurrentInformationHost = RealtimeInformationHost = new(AppLog.Create<RealtimeEarthquakeInformationHost>(), config, eewController, timerService, telegramProvideService, axis, bosaiNetwork, observationPointsUpdateService);
 		ExternalAppSettingPage = new ExternalAppSettingPage(Config, RealtimeInformationHost.DmdataEewClientReceiver);
 		EewSettingPage = new KyoshinMonitorEewSettingPage(Config, eewController, timerService);
 		RegisterSystemWorkflows();

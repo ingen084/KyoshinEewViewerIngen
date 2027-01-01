@@ -145,6 +145,8 @@ public enum EewSource
 	Dmdata,
 	Axis,
 	DmdataEewClient,
+	BosaiNetwork,
+	BosaiNetworkFree,
 }
 
 public record EewWarningAreas

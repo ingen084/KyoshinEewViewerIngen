@@ -74,6 +74,12 @@ public abstract partial class EarthquakeInformationHost(bool isReplay, KyoshinEe
 	[ObservableProperty]
 	public partial bool AxisDisconnected { get; set; }
 
+	[ObservableProperty]
+	public partial bool BosaiNetworkReceiving { get; set; }
+
+	[ObservableProperty]
+	public partial bool BosaiNetworkDisconnected { get; set; }
+
 	/// <summary>
 	/// EEW Client 連携が有効か
 	/// </summary>

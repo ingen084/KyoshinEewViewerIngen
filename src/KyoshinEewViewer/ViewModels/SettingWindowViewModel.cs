@@ -11,6 +11,7 @@ using KyoshinEewViewer.Series;
 using KyoshinEewViewer.Series.Qzss.Events;
 using KyoshinEewViewer.Services;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis;
+using KyoshinEewViewer.Services.ExternalPublishers.BosaiNetwork;
 using KyoshinEewViewer.Services.Feedback;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.Services.Voicevox;
@@ -129,6 +130,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		VoicevoxService voicevoxService,
 		ILogger<SettingWindowViewModel> logger,
 		DmdataSettingPage dmdataPage,
+		BosaiNetworkSettingPage bosaiNetworkPage,
 		AxisSettingPage axisPage,
 		FeedbackSettingPage feedbackPage,
 		ISubWindowsService? subWindowService = null)
@@ -212,6 +214,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 			..SeriesController.EnabledSeries.SelectMany(s => s.SettingPages),
 			new BasicSettingPage("\xf48b", "配信サービス", [
 				dmdataPage,
+				bosaiNetworkPage,
 				axisPage,
 			]),
 			new BasicSettingPage<MapPage>("\xf5a0", "地図", []),

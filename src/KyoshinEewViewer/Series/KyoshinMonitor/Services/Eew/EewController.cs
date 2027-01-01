@@ -286,7 +286,7 @@ public class EewController : IEewController
 				return;
 
 			var cEew = WarningEewCache.GetValueOrDefault(eew.Key);
-			if (cEew != null && cEew.SerialNo >= eew.SerialNo)
+			if (cEew != null && (cEew.SerialNo > eew.SerialNo || (cEew.SerialNo == eew.SerialNo && (cEew.WarningAreas != null || eew.WarningAreas == null))))
 			{
 				if (isTrainingEnded)
 					InvokeEewUpdated(updatedTime);
@@ -433,11 +433,22 @@ public class EewController : IEewController
 
 		return (current.Source, received.Source) switch
 		{
-			(EewSource.KyoshinMonitor, EewSource.Dmdata)
+			(EewSource.KyoshinMonitor, EewSource.Dmdata or EewSource.BosaiNetwork)
 				=> (EewUpdateReason.MorePriority, MergeCancellation(current, received, received)),
 
+			// 強震モニタより BosaiNetwork 無料版を優先させる (SNP 等から補完されていた精度・警報地域は引き継ぐ)
+			(EewSource.KyoshinMonitor, EewSource.BosaiNetworkFree)
+				=> (EewUpdateReason.MorePriority, MergeCancellation(
+					current,
+					received,
+					received with
+					{
+						Hypocenter = received.Hypocenter == null ? null : received.Hypocenter with { Accuracy = received.Hypocenter.Accuracy ?? current.Hypocenter?.Accuracy },
+						WarningAreas = received.WarningAreas ?? current.WarningAreas,
+					})),
+
 			// 同じ報数で SNP を受信した場合は精度情報を移植する
-			(EewSource.KyoshinMonitor, EewSource.SignalNowProfessional) or (EewSource.Axis, EewSource.SignalNowProfessional)
+			(EewSource.KyoshinMonitor or EewSource.Axis or EewSource.BosaiNetworkFree, EewSource.SignalNowProfessional)
 				=> (EewUpdateReason.AccuracySupport, MergeCancellation(
 					current,
 					received,
@@ -448,8 +459,8 @@ public class EewController : IEewController
 						ReceiveTime = received.ReceiveTime,
 					})),
 
-			// SNP で受信中から強震モニタ･AXISで受信した場合は強震モニタの情報を優先してそこに精度情報を埋め込む
-			(EewSource.SignalNowProfessional, EewSource.KyoshinMonitor) or (EewSource.SignalNowProfessional, EewSource.Axis) or (EewSource.KyoshinMonitor, EewSource.Axis)
+			// SNP で受信中から強震モニタ･AXIS･BosaiNetwork 無料版を受信した場合はそちらを優先して精度情報を埋め込む
+			(EewSource.SignalNowProfessional, EewSource.KyoshinMonitor or EewSource.Axis or EewSource.BosaiNetworkFree) or (EewSource.KyoshinMonitor, EewSource.Axis)
 				=> (EewUpdateReason.AccuracySupport, MergeCancellation(
 					current,
 					received,
@@ -459,13 +470,38 @@ public class EewController : IEewController
 						WarningAreas = current.WarningAreas,
 					})),
 
-			// SNP･AXIS より dmdata を優先させる
-			(EewSource.SignalNowProfessional, EewSource.Dmdata) or (EewSource.Axis, EewSource.Dmdata)
+			// BosaiNetwork 無料版で受信中から AXIS を受信した場合は予想震度を補う
+			(EewSource.BosaiNetworkFree, EewSource.Axis) when current.IntensityForecastMap == null && received.IntensityForecastMap != null
+				=> (EewUpdateReason.ForecastSupport, MergeCancellation(
+					current,
+					received,
+					current with
+					{
+						IntensityForecastMap = received.IntensityForecastMap,
+					})),
+
+			// SNP･AXIS･BosaiNetwork 無料版より dmdata / BosaiNetwork 有料版を優先させる
+			(EewSource.SignalNowProfessional or EewSource.Axis or EewSource.BosaiNetworkFree, EewSource.Dmdata or EewSource.BosaiNetwork)
 				=> (EewUpdateReason.MorePriority, MergeCancellation(current, received, received)),
 
-			// EEW Client は dmdata の情報を中継したものなので dmdata と同等に扱い、強震モニタ･SNP･AXIS より優先させる
+			// dmdata と BosaiNetwork 有料版は同等のため、欠けている情報がある場合のみ相互補完する
+			(EewSource.Dmdata, EewSource.BosaiNetwork) or (EewSource.BosaiNetwork, EewSource.Dmdata)
+				when (current.IntensityForecastMap == null && received.IntensityForecastMap != null)
+					|| (current.WarningAreas == null && received.WarningAreas != null)
+					|| (current.Hypocenter?.Accuracy == null && received.Hypocenter?.Accuracy != null)
+				=> (EewUpdateReason.ForecastSupport, MergeCancellation(
+					current,
+					received,
+					current with
+					{
+						Hypocenter = current.Hypocenter == null ? received.Hypocenter : current.Hypocenter with { Accuracy = current.Hypocenter.Accuracy ?? received.Hypocenter?.Accuracy },
+						IntensityForecastMap = current.IntensityForecastMap ?? received.IntensityForecastMap,
+						WarningAreas = current.WarningAreas ?? received.WarningAreas,
+					})),
+
+			// EEW Client は dmdata の情報を中継したものなので dmdata / BosaiNetwork 有料版と同等に扱い、強震モニタ･SNP･AXIS･BosaiNetwork 無料版より優先させる
 			// EEW Client には警報地域が含まれないため、SNP から受け取っていた分を引き継ぐ
-			(EewSource.KyoshinMonitor, EewSource.DmdataEewClient) or (EewSource.SignalNowProfessional, EewSource.DmdataEewClient) or (EewSource.Axis, EewSource.DmdataEewClient)
+			(EewSource.KyoshinMonitor or EewSource.SignalNowProfessional or EewSource.Axis or EewSource.BosaiNetworkFree, EewSource.DmdataEewClient)
 				=> (EewUpdateReason.MorePriority, MergeCancellation(current, received, received with { WarningAreas = current.WarningAreas })),
 			(EewSource.DmdataEewClient, EewSource.SignalNowProfessional) when current.WarningAreas == null && received.WarningAreas != null
 				=> (EewUpdateReason.ForecastSupport, MergeCancellation(current, received, current with { WarningAreas = received.WarningAreas })),
@@ -481,9 +517,9 @@ public class EewController : IEewController
 						WarningAreas = current.WarningAreas,
 					})),
 
-			// dmdata の予報電文と EEW Client は同じ報数であれば同じ電文に由来し震源が一致するため、予想震度を補い合う
+			// dmdata / BosaiNetwork 有料版の予報電文と EEW Client は同じ報数であれば同じ電文に由来し震源が一致するため、予想震度を補い合う
 			// EEW Client には警報地域も含まれないため、予報電文から補う
-			(EewSource.Dmdata, EewSource.DmdataEewClient) when received.CalculatedIntensityForecastMap != null
+			(EewSource.Dmdata or EewSource.BosaiNetwork, EewSource.DmdataEewClient) when received.CalculatedIntensityForecastMap != null
 				=> (EewUpdateReason.ForecastSupport, MergeCancellation(
 					current,
 					received,
@@ -492,7 +528,7 @@ public class EewController : IEewController
 						CalculatedIntensityForecastMap = received.CalculatedIntensityForecastMap,
 						CalculatedIntensityForecastSource = received.CalculatedIntensityForecastSource,
 					})),
-			(EewSource.DmdataEewClient, EewSource.Dmdata) when (current.IntensityForecastMap == null && received.IntensityForecastMap != null) || (current.WarningAreas == null && received.WarningAreas != null)
+			(EewSource.DmdataEewClient, EewSource.Dmdata or EewSource.BosaiNetwork) when (current.IntensityForecastMap == null && received.IntensityForecastMap != null) || (current.WarningAreas == null && received.WarningAreas != null)
 				=> (EewUpdateReason.ForecastSupport, MergeCancellation(
 					current,
 					received,

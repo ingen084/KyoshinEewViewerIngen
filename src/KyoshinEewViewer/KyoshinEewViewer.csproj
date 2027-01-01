@@ -13,6 +13,7 @@
 
 	<!-- プロジェクト参照 -->
 	<ItemGroup>
+        <ProjectReference Include="..\BosaiNetworkSharp\BosaiNetworkSharp.csproj" />
         <ProjectReference Include="..\KyoshinEewViewer.Core\KyoshinEewViewer.Core.csproj" />
         <ProjectReference Include="..\KyoshinEewViewer.DCReportParser\KyoshinEewViewer.DCReportParser.csproj" />
         <ProjectReference Include="..\KyoshinEewViewer.JmaXmlParser\KyoshinEewViewer.JmaXmlParser.csproj" />

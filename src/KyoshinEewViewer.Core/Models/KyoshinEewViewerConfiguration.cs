@@ -666,6 +666,45 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		[ObservableProperty]
 		public partial string Jwt { get; set; } = "";
 	}
+
+	[ObservableProperty]
+	public partial BosaiNetworkConfig BosaiNetwork { get; set; } = new();
+	public partial class BosaiNetworkConfig : ObservableObject
+	{
+		public const string DefaultOAuthClientId = "FjHcLvoOMzzDxDtngrLdnDrcdgmYDMMj";
+
+		[ObservableProperty]
+		public partial string OAuthClientId { get; set; } = DefaultOAuthClientId;
+
+		[ObservableProperty]
+		public partial string? RefreshToken { get; set; }
+
+		/// <summary>
+		/// 緊急地震速報を受信するかどうか (認証済みの場合のみ接続する)
+		/// </summary>
+		[ObservableProperty]
+		public partial bool Enable { get; set; } = true;
+
+		/// <summary>
+		/// 訓練報を受信するかどうか
+		/// </summary>
+		[ObservableProperty]
+		public partial bool ReceiveTraining { get; set; }
+
+		/// <summary>
+		/// 接続先リージョン (null または空文字で自動選択 / "tokyo" / "osaka")
+		/// </summary>
+		[ObservableProperty]
+		public partial string? Region { get; set; }
+
+		// 認可サーバーベースURL (UIから変更不可)
+		[ObservableProperty]
+		public partial string? AuthBaseUrl { get; set; }
+
+		// リソースサーバーベースURL (UIから変更不可)
+		[ObservableProperty]
+		public partial string? ApiBaseUrl { get; set; }
+	}
 }
 
 /// <summary>
